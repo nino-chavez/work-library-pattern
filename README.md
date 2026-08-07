@@ -24,39 +24,6 @@ npm install
 npm run dev
 ```
 
-<img src="./assets/readme/section-why.svg" width="100%" alt="Section: why this exists">
-
-Three pressures produced this, and none of them was a wish for another wiki.
-
-**The documents stopped being typed.** Memos, audits, and decision records
-started arriving out of agent sessions instead — an artifact from one assistant,
-a generated site from another. Volume went up and addressability went down. The
-private library this pattern was extracted from had to account for eight
-generated sites and thirty-six assistant artifacts, each parked at a URL owned
-by the tool that made it, none of them carrying a version a reader could cite.
-
-**Producing the work and distributing it are different problems.** The author
-already maintains a methodology that runs a single initiative end to end and
-ships that initiative's portal. That is the wrong shape for nineteen cases and
-113 files across five access scopes, most of which it never produced. It is
-also why the adapter that carries the demo here is `git-manifest` and not
-`blueprint`: a source has to be able to publish without adopting anything.
-
-**A repository already works as a knowledge base.** Another team's domain
-knowledge lives as a Git repository of numbered folders rather than a wiki, and
-that is the shape worth copying — the repository is the knowledge base, and the
-reader-facing surface is a separate, disposable thing.
-
-**The obvious alternatives take custody.** Notion, NotebookLM, and the
-agent-native knowledge tools that followed all read well, and all of them work
-by ingesting the document. Once a tool holds the document it holds the
-lifecycle: a draft becomes a page, a page becomes the truth, and the repository
-that produced the thing loses standing to say it was never approved. The
-overlap with those tools is real, and this does less than any of them — no
-search, no comments, no editing. What it keeps is custody and presentation. The
-content stays in the repository that produced it, and the shelves are a layer
-this repository owns and can throw away.
-
 <img src="./assets/readme/section-how-it-works.svg" width="100%" alt="Section: how publication works">
 
 <p align="center">
@@ -155,6 +122,82 @@ you half of what you need.
   `human_validation: pending`. **Nothing in this demo is an approved document**,
   and the portal will not tell you otherwise.
 - Search, comments, editing, and named-user access are not built.
+
+<img src="./assets/readme/section-why.svg" width="100%" alt="Section: why this exists">
+
+I already had a methodology for this. It didn't cover the part that broke.
+
+Blueprint runs one initiative end to end. Research feeds the strategy documents,
+the documents plan the prototype, the prototype validates the plan. It declares
+which artifacts each reader actually needs, and ships them. Then the initiative
+ends. Nothing in it says what happens to those artifacts in month seven.
+
+Producing work and distributing it are different problems. Blueprint is a
+pipeline; this is the shelf the pipeline puts things on. Most of what lands on
+the shelf, Blueprint never produced. That is why the adapter carrying this demo
+is `git-manifest` and not `blueprint` — a source has to be able to publish
+without adopting anything.
+
+### I stopped sending documents
+
+Somewhere this year I stopped attaching HTML reports and memos to messages. I
+started having Claude build an artifact, or Codex stand up a small site, and
+sending the link instead. A rendered page beats an attachment — it can hold a
+diagram, a live prototype, and the evidence behind a number in one place.
+
+But every one of those was a separate URL with its own lifetime. Nothing
+connected them and nothing outlived the conversation that produced it. A
+colleague's internal knowledge base for data enrichment was the counter-example:
+somewhere the work accumulated instead of scattering. I wanted that for my own
+work. A poor man's second brain, in a repo I control.
+
+### I built the fixture before I had the word for it
+
+Yesterday I published an essay splitting a definition I'd been using since
+March. A jig, I wrote then, is something an agent builds for me — a script, a
+template, a workflow. That covers one direction. The one I had never named runs
+the other way:
+
+> A jig is shape. Nothing about the zone catalog detects a violation, because a
+> violation has no representation.
+>
+> — [The Cut You'll Make Twice](https://ninochavez.co/blog/the-cut-youll-make-twice)
+
+The manifest is that. There is no code path here that checks whether a file was
+allowed to publish, because an undeclared file has no representation in a
+projection. You cannot ask for it. It has no route.
+
+I built this portal on 2 August and published that definition on 6 August. The
+vocabulary arrived four days after the thing it describes.
+
+### Reinventing the wheel is now cheap enough to be a real option
+
+There is genuine overlap with Notion, NotebookLM, and the agent-native knowledge
+tools that keep arriving. Most teams should buy one. I am not arguing that a
+weekend of coding agents beats a product organization.
+
+What I wanted was narrower than what they sell. Content stays in the repository
+that owns it. The lifecycle stays with the author. Presentation is mine to
+change.
+
+Every one of those tools works by ingesting the document, and a tool that holds
+the document holds the lifecycle. The repository that produced the thing loses
+standing to say it was never approved. That is the trade, and it is a fair one
+for most teams. It was the wrong one for me.
+
+That is the whole build-versus-buy argument. It only works because coding agents
+made personal, just-in-time software cheap. Reinventing the wheel is a real
+option now, when the existing wheel is the wrong shape.
+
+Cheap to build is not the same as cheap to own. I named that risk in
+[Open Kitchen](https://ninochavez.co/blog/open-kitchen): open your own kitchen
+because nobody let you into theirs, and you do not automatically become open —
+you become the chef.
+
+So the test for this repository is not whether it works for me. It is whether
+someone can fork it, point `sources.yml` at their own repositories, and get a
+working library without asking me anything. Nobody has done that yet. Until
+somebody does, this is one cook's shelf with the door propped open.
 
 ## Running the tests
 
