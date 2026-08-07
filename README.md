@@ -24,6 +24,39 @@ npm install
 npm run dev
 ```
 
+<img src="./assets/readme/section-why.svg" width="100%" alt="Section: why this exists">
+
+Three pressures produced this, and none of them was a wish for another wiki.
+
+**The documents stopped being typed.** Memos, audits, and decision records
+started arriving out of agent sessions instead — an artifact from one assistant,
+a generated site from another. Volume went up and addressability went down. The
+private library this pattern was extracted from had to account for eight
+generated sites and thirty-six assistant artifacts, each parked at a URL owned
+by the tool that made it, none of them carrying a version a reader could cite.
+
+**Producing the work and distributing it are different problems.** The author
+already maintains a methodology that runs a single initiative end to end and
+ships that initiative's portal. That is the wrong shape for nineteen cases and
+113 files across five access scopes, most of which it never produced. It is
+also why the adapter that carries the demo here is `git-manifest` and not
+`blueprint`: a source has to be able to publish without adopting anything.
+
+**A repository already works as a knowledge base.** Another team's domain
+knowledge lives as a Git repository of numbered folders rather than a wiki, and
+that is the shape worth copying — the repository is the knowledge base, and the
+reader-facing surface is a separate, disposable thing.
+
+**The obvious alternatives take custody.** Notion, NotebookLM, and the
+agent-native knowledge tools that followed all read well, and all of them work
+by ingesting the document. Once a tool holds the document it holds the
+lifecycle: a draft becomes a page, a page becomes the truth, and the repository
+that produced the thing loses standing to say it was never approved. The
+overlap with those tools is real, and this does less than any of them — no
+search, no comments, no editing. What it keeps is custody and presentation. The
+content stays in the repository that produced it, and the shelves are a layer
+this repository owns and can throw away.
+
 <img src="./assets/readme/section-how-it-works.svg" width="100%" alt="Section: how publication works">
 
 <p align="center">
