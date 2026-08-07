@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "surface": "build receipt and provenance review",
+  "status": "current",
+  "reviewedAt": "2026-08-07T15:41:44.508Z",
+  "reviewedBy": "Claude agent walk; not human approval",
+  "method": "Each route below was rendered through the production Worker entry point and read as text. Routes exercised only by a test assertion are not listed.",
+  "routesWalked": [
+    "/methods/specchain/provenance",
+    "/methods/provenance-labels/provenance",
+    "/methods/four-questions/provenance"
+  ],
+  "sourceDigest": "sha256:0bccbb949e424bc05aee539558c8884c2e6281f871bd94d8a17c10f6e99764d3",
+  "sourceFiles": 5,
+  "scope": [
+    "the receipt separates what the import proved from what it did not",
+    "commit, pin equality, adapter, transport, and declared file count are all shown",
+    "no language on the page implies human approval"
+  ],
+  "findings": [
+    "Confirmed live: provenance-labels and four-questions report the same source commit a52ba9d539de but distinct receipt IDs and distinct manifest hashes, which is the two-manifests-one-commit property the demo claims."
+  ],
+  "doesNotEstablish": [
+    "executive, source-owner, or any human approval of the cases shown",
+    "that the source content is correct, only that it matches its pinned commit"
+  ]
+}

@@ -1,0 +1,69 @@
+schema: work-library-sources/0
+
+# Every source is pinned to an exact 40-character commit. The adapter fetches
+# `fetch_ref`, then hard-fails unless `ref` is reachable from it and equals
+# `expected_commit`. Moving a pin is a reviewed pull request, not a push.
+#
+# All five sources below are public repositories fetched over https, so this
+# demo builds with no credentials. `client` is an access scope, not a customer.
+
+sources:
+  - id: forge-signal
+    adapter: git-manifest
+    repository_kind: remote
+    repository: https://github.com/nino-chavez/forge-signal.git
+    fetch_ref: codex/work-library-publication
+    ref: 0dc34c9d8e086727c55e685ed671b720b7be6457
+    expected_commit: 0dc34c9d8e086727c55e685ed671b720b7be6457
+    manifest: work-library.publication.yml
+    client: tools
+    collection: methods
+    access_policy: owner-protected-preview
+    publication: preview
+    maximum_clearance: internal
+
+
+  - id: specchain
+    adapter: git-manifest
+    repository_kind: remote
+    repository: https://github.com/nino-chavez/specchain.git
+    fetch_ref: codex/work-library-publication
+    ref: c269d4cee0c6b801322e2db51a091c2d1c01c9e9
+    expected_commit: c269d4cee0c6b801322e2db51a091c2d1c01c9e9
+    manifest: work-library.publication.yml
+    client: tools
+    collection: methods
+    access_policy: owner-protected-preview
+    publication: preview
+    maximum_clearance: internal
+
+  # Two cases from one repository at one commit, separated only by which
+  # manifest the adapter is pointed at. Both carry a source-owned HTML
+  # presentation, which exercises the case-owned asset root.
+  - id: provenance-labels
+    adapter: git-manifest
+    repository_kind: remote
+    repository: https://github.com/nino-chavez/nc-demos.git
+    fetch_ref: codex/work-library-publication
+    ref: a52ba9d539de43b5b9360ea3fb2854d312e154f9
+    expected_commit: a52ba9d539de43b5b9360ea3fb2854d312e154f9
+    manifest: work-library.provenance.publication.yml
+    client: applied
+    collection: methods
+    access_policy: owner-protected-preview
+    publication: preview
+    maximum_clearance: internal
+
+  - id: four-questions
+    adapter: git-manifest
+    repository_kind: remote
+    repository: https://github.com/nino-chavez/nc-demos.git
+    fetch_ref: codex/work-library-publication
+    ref: a52ba9d539de43b5b9360ea3fb2854d312e154f9
+    expected_commit: a52ba9d539de43b5b9360ea3fb2854d312e154f9
+    manifest: work-library.four-questions.publication.yml
+    client: applied
+    collection: methods
+    access_policy: owner-protected-preview
+    publication: preview
+    maximum_clearance: internal

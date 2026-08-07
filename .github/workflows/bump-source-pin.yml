@@ -1,0 +1,129 @@
+name: Bump source pin
+
+# Opens a pull request moving one source's pinned commit in sources.yml.
+#
+# Source repos dispatch here when they push publishable changes (see
+# notify-work-library.yml in each source repo). This workflow does NOT deploy:
+# it raises a PR, and merging that PR triggers deploy-library.yml. That keeps
+# the ratification step the pins were built for while removing the hand-edited
+# YAML and the local `npm run deploy:cloudflare`.
+#
+# Manual runs are supported — Actions -> Bump source pin -> Run workflow, with
+# a source id and a full 40-character commit.
+#
+# Requires no extra secret. The default GITHUB_TOKEN can push a branch and open
+# a PR here once workflow permissions allow it (Settings -> Actions -> General
+# -> Workflow permissions: "Read and write" + "Allow GitHub Actions to create
+# and approve pull requests").
+
+on:
+  repository_dispatch:
+    types: [source-updated]
+  workflow_dispatch:
+    inputs:
+      source_id:
+        description: 'Source id exactly as it appears in sources.yml'
+        required: true
+      commit:
+        description: 'Full 40-character commit to pin'
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bump-source-pin-${{ github.event.client_payload.source_id || inputs.source_id }}
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Resolve inputs
+        id: input
+        env:
+          SOURCE_ID: ${{ github.event.client_payload.source_id || inputs.source_id }}
+          COMMIT: ${{ github.event.client_payload.commit || inputs.commit }}
+        run: |
+          # Validate before anything reaches a shell interpolation or a branch name.
+          case "$SOURCE_ID" in
+            ''|*[!a-zA-Z0-9-]*) echo "::error::invalid source_id: $SOURCE_ID"; exit 1 ;;
+          esac
+          case "$COMMIT" in
+            *[!0-9a-f]*|'') echo "::error::commit must be lowercase hex: $COMMIT"; exit 1 ;;
+          esac
+          [ "${#COMMIT}" -eq 40 ] || { echo "::error::commit must be 40 chars, got ${#COMMIT}"; exit 1; }
+          echo "source_id=$SOURCE_ID" >> "$GITHUB_OUTPUT"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "short=${COMMIT:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Rewrite the pin
+        id: bump
+        run: |
+          out=$(node scripts/bump-source-pin.mjs \
+            "${{ steps.input.outputs.source_id }}" \
+            "${{ steps.input.outputs.commit }}")
+          echo "$out"
+          if git diff --quiet -- sources.yml; then
+            echo "::notice::$out"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.bump.outputs.changed == 'true'
+        name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_ID: ${{ steps.input.outputs.source_id }}
+          COMMIT: ${{ steps.input.outputs.commit }}
+          SHORT: ${{ steps.input.outputs.short }}
+        run: |
+          branch="bump-pin/${SOURCE_ID}-${SHORT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Reuse the branch if an earlier dispatch for this exact commit is
+          # still open, so repeated pushes do not pile up duplicate PRs. Check
+          # for the open PR before pushing: checkout@v4 fetches only the
+          # triggering ref, so there is no remote-tracking ref for this branch
+          # and --force-with-lease would refuse on stale info. The namespace is
+          # bot-owned and the branch name embeds the commit, so a plain force is
+          # safe here.
+          already_open=false
+          if gh pr view "$branch" --json number >/dev/null 2>&1; then
+            already_open=true
+          fi
+
+          git checkout -B "$branch"
+          git add sources.yml
+          git commit -m "chore: pin ${SOURCE_ID} to ${SHORT}"
+          git push --force origin "$branch"
+
+          if [ "$already_open" = true ]; then
+            echo "::notice::PR for $branch already open — updated in place."
+            exit 0
+          fi
+
+          {
+            printf 'Moves the `%s` pin in `sources.yml` to `%s`.\n\n' "$SOURCE_ID" "$COMMIT"
+            printf 'Merging this publishes that source'"'"'s current documents.\n'
+            printf 'Nothing deploys until it is merged — that is what the pin is for,\n'
+            printf 'while sources carry `access_policy: owner-protected-preview`\n'
+            printf 'and `maximum_clearance: internal`.\n\n'
+            printf 'Before merging, confirm the source commit is the one you want readers to see.\n\n'
+            printf 'Raised automatically by `bump-source-pin.yml`.\n'
+          } > /tmp/pin-pr-body.md
+
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "Pin ${SOURCE_ID} to ${SHORT}" \
+            --body-file /tmp/pin-pr-body.md

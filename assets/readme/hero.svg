@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Work Library — a reading portal whose documents live in other repositories</title>
+  <desc id="heroDesc">Left: the project name and its promise, that documents stay in their source repositories, pinned to exact commits, and publishing is a reviewed pull request. Right: a build receipt card showing a source commit hash, what the import proves, and what it does not prove.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#150b3d"/>
+      <stop offset="1" stop-color="#1c1050"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="420" rx="14"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="420" fill="url(#bg)"/>
+
+    <!-- Motif: the pinned commit, repeated as faint texture. -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8b7ed8" opacity="0.13">
+      <text x="64" y="404">c269d4cee0c6b801322e2db51a091c2d1c01c9e9 · 0dc34c9d8e086727c55e685ed671b720b7be6457 · a52ba9d539de43b5b9360ea3fb2854d312e154f9</text>
+    </g>
+    <g stroke="#4f46e5" stroke-width="1" opacity="0.18">
+      <path d="M64 372 H 560"/>
+      <path d="M64 40 V 372"/>
+    </g>
+    <rect x="64" y="40" width="8" height="8" fill="#34d399" opacity="0.9"/>
+
+    <!-- Left: identity -->
+    <text x="96" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="2.6" fill="#8f83d6">SOURCE-PINNED PUBLICATION</text>
+
+    <text x="94" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="66" font-weight="700" fill="#f5f3ff" letter-spacing="-1.4">Work Library</text>
+
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" fill="#cec7f2">
+      <text x="96" y="238">A reading portal whose documents live in</text>
+      <text x="96" y="268">other repositories, pinned to exact commits.</text>
+    </g>
+    <text x="96" y="308" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" fill="#f5f3ff" font-weight="600">Publishing is a reviewed pull request.</text>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#8f83d6">
+      <text x="96" y="352">4 sources · 17 declared files · 0 credentials</text>
+    </g>
+
+    <!-- Right: a real build receipt -->
+    <rect x="640" y="44" width="496" height="332" rx="12" fill="#fbfaff"/>
+    <rect x="640" y="44" width="496" height="4" rx="2" fill="#4f46e5"/>
+
+    <text x="666" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" letter-spacing="1.8" fill="#6b6494">BUILD RECEIPT</text>
+    <rect x="1002" y="68" width="110" height="24" rx="12" fill="#d6f7e8"/>
+    <text x="1057" y="85" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0d7a52">import passed</text>
+
+    <text x="666" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#6b6494">Source commit — equal to the pin, or the build fails</text>
+    <text x="666" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#241a5c"><tspan fill="#4f46e5" font-weight="700">c269d4cee0c6</tspan>b801322e2db51a091c2d1c01c9e9</text>
+
+    <path d="M666 168 H 1110" stroke="#e6e2f5" stroke-width="1"/>
+
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+      <circle cx="674" cy="196" r="8" fill="#34d399"/>
+      <path d="M670.5 196 l2.6 2.6 l4.6 -5.2" stroke="#0b3d2b" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="694" y="201" font-size="18" font-weight="700" fill="#1b1150">What this proves</text>
+      <text x="694" y="228" font-size="16" fill="#4a4370">One exact Git revision produced this case.</text>
+      <text x="694" y="252" font-size="16" fill="#4a4370">6 declared files passed the allowlist.</text>
+
+      <path d="M666 276 H 1110" stroke="#e6e2f5" stroke-width="1"/>
+
+      <circle cx="674" cy="304" r="8" fill="#e3def3"/>
+      <path d="M671.2 301.2 l5.6 5.6 M676.8 301.2 l-5.6 5.6" stroke="#6b6494" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="694" y="309" font-size="18" font-weight="700" fill="#1b1150">What this does not prove</text>
+      <text x="694" y="336" font-size="16" fill="#4a4370">The draft has not become a decision.</text>
+      <text x="694" y="360" font-size="16" fill="#4a4370">No implementation is authorized.</text>
+    </g>
+  </g>
+</svg>

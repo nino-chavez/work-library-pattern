@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 96" role="img" aria-label="How publication works">
+  <title>How publication works</title>
+  <defs><clipPath id="c01"><rect width="1200" height="96" rx="10"/></clipPath></defs>
+  <g clip-path="url(#c01)">
+    <rect width="1200" height="96" fill="#f7f6fd"/>
+    <rect width="6" height="96" fill="#4f46e5"/>
+    <text x="42" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.2" fill="#8b83bd">01 · THE CONTRACT</text>
+    <text x="40" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="27" font-weight="700" fill="#1b1150">How publication works</text>
+    <text x="1160" y="58" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#b7afdd">c269d4cee0c6</text>
+    <circle cx="1178" cy="53" r="5" fill="#34d399"/>
+  </g>
+</svg>
