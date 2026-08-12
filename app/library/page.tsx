@@ -59,7 +59,7 @@ export default async function LibraryHome() {
       </section>
 
       <footer className="collection-footer">
-        <Link href="/methods/experience-states">Review missing, restricted, stale, and draft states</Link>
+        <Link href="/library/experience-states">Review missing, restricted, stale, and draft states</Link>
         <span>Counts help navigation. They are not a measure of value.</span>
       </footer>
     </main>

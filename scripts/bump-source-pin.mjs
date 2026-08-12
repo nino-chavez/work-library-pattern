@@ -5,14 +5,16 @@
 // Every source is pinned to an exact commit and the adapter hard-fails when the
 // pin does not match what the remote returns. That pin is the publication gate:
 // sources carry access_policy: owner-protected-preview, so a push to a source
-// repo must not reach the live site on its own. This script only rewrites the
-// pin — landing it on main is what publishes, and bump-source-pin.yml routes
-// that through a pull request.
+// repo must not reach the deployed portal on its own. This script only rewrites
+// the pin — landing it on main is what publishes, and bump-source-pin.yml
+// routes that through a pull request.
 //
 // Only the named source moves. Several entries can share one repository while
-// pinning different commits on purpose: `provenance-labels` and `four-questions`
-// both read nc-demos, and a manifest reading a historical snapshot must not be
-// dragged forward when a sibling advances.
+// pinning different commits on purpose — a manifest may read a historical
+// snapshot that must not follow main.
+//
+// tests/rendered-html.test.mjs asserts each case's full pinned commit, so a pin
+// bump and its test-constant update are one change.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";

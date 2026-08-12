@@ -67,13 +67,15 @@ catalog:
   subtitle: Adapter test
   question: Can one exact source become one protected case?
   summary: The fixture verifies source pinning, lifecycle, clearance, and exact-file projection.
-collection_candidates: [methods]
+collection_candidates: [fixtures]
 projections:
   - id: decision
     output: decision
     artifact: ${decisionArtifact}
     render_as: executive-decision
+    register: practitioner
     label: Decision
+    nav_label: Decide
     route: /
   - id: reference
     output: reference
@@ -111,7 +113,7 @@ sources:
     repository: ${repository}
     ref: ${ref}${expectedCommit}${fetchRef}
     manifest: work-library.publication.yml
-    collection: methods
+    collection: fixtures
     access_policy: owner-protected-preview
     publication: preview
     maximum_clearance: internal
@@ -129,7 +131,7 @@ catalog:
   subtitle: Compatibility adapter test
   question: Can a mature repository publish without adopting Blueprint?
   summary: The fixture preserves draft state while importing only exact declared files.
-collection_candidates: [methods]
+collection_candidates: [fixtures]
 publication:
   status: draft
   clearance: internal
@@ -162,6 +164,100 @@ exclude:
 `;
 }
 
+function sectionalGitManifest({ duplicateLabel = false } = {}) {
+  return `schema: work-library-publication/0
+case_id: fixture-case
+adapter: git-manifest
+canonical_output: package
+catalog:
+  title: Fixture case
+  subtitle: Sectional navigation test
+  question: Can one authority chain stay navigable as its document set grows?
+  summary: Source-owned work areas preserve one pin while bounding the visible rail.
+navigation:
+  sections:
+    - id: decision
+      label: Decision
+      summary: Start with what requires a choice.
+      entry: /
+    - id: reference
+      label: Reference
+      summary: Inspect the material behind the choice.
+      entry: /reference/requirements
+collection_candidates: [fixtures]
+publication:
+  status: draft
+  clearance: internal
+  assurance:
+    human_validation: pending
+outputs:
+  - id: package
+    type: artifact-family
+    status: draft
+    artifact: docs/package/
+    clearance: internal
+    assurance:
+      human_validation: pending
+projections:
+  - id: scope
+    output: package
+    artifact: docs/package/01-scope.md
+    render_as: markdown-document
+    kind: decision
+    label: Full decision title
+    nav_label: Open decision
+    section: decision
+    route: /
+  - id: requirements
+    output: package
+    artifact: docs/package/02-requirements.md
+    render_as: markdown-document
+    kind: reference
+    register: practitioner
+    label: Full reference title
+    nav_label: ${duplicateLabel ? "Open decision" : "Source requirements"}
+    section: ${duplicateLabel ? "decision" : "reference"}
+    route: /reference/requirements
+`;
+}
+
+function overloadedGitManifest() {
+  const projections = Array.from({ length: 25 }, (_, index) => `  - id: page-${index + 1}
+    output: package
+    artifact: docs/package/page-${index + 1}.md
+    render_as: markdown-document
+    kind: reference
+    label: Page ${index + 1}
+    route: ${index === 0 ? "/" : `/page-${index + 1}`}`).join("\n");
+
+  return `schema: work-library-publication/0
+case_id: fixture-case
+adapter: git-manifest
+canonical_output: package
+catalog:
+  title: Fixture case
+  subtitle: Navigation overload test
+  question: Will an oversized flat rail fail before publication?
+  summary: The fixture exceeds the flat navigation ceiling without declaring work areas.
+collection_candidates: [fixtures]
+publication:
+  status: draft
+  clearance: internal
+  assurance:
+    human_validation: pending
+outputs:
+  - id: package
+    type: artifact-family
+    status: draft
+    artifact: docs/package/
+    clearance: internal
+    assurance:
+      human_validation: pending
+projections:
+${projections}
+`;
+}
+
 function htmlGitManifest({ assetPath = "index.html" } = {}) {
   return `schema: work-library-publication/0
 case_id: fixture-case
@@ -172,7 +268,7 @@ catalog:
   subtitle: Standalone HTML test
   question: Can one exact HTML file publish outside presentation/?
   summary: The fixture maps one source-owned memo to one case-owned asset path.
-collection_candidates: [methods]
+collection_candidates: [fixtures]
 publication:
   status: draft
   clearance: internal
@@ -194,6 +290,46 @@ projections:
     asset_path: ${assetPath}
     label: Assessment
     route: /presentation
+`;
+}
+
+function multipleHtmlGitManifest() {
+  return `schema: work-library-publication/0
+case_id: fixture-case
+adapter: git-manifest
+canonical_output: presentations
+catalog:
+  title: Fixture case
+  subtitle: Multiple HTML test
+  question: Can two exact HTML files publish under one case?
+  summary: The fixture maps two source-owned presentations to separate routes and assets.
+collection_candidates: [fixtures]
+publication:
+  status: draft
+  clearance: internal
+  assurance:
+    human_validation: pending
+outputs:
+  - id: presentations
+    type: html-work-products
+    status: draft
+    artifact: presentation/
+    clearance: internal
+    assurance:
+      human_validation: pending
+projections:
+  - id: primary
+    output: presentations
+    artifact: presentation/index.html
+    render_as: html-presentation
+    label: Primary presentation
+    route: /presentation
+  - id: comparison
+    output: presentations
+    artifact: presentation/comparison.html
+    render_as: html-presentation
+    label: Comparison presentation
+    route: /comparison
 `;
 }
 
@@ -256,6 +392,8 @@ test("imports only declared files from the exact Git revision", async () => {
   assert.equal(result.receipt.source_commit, fx.firstCommit);
   assert.equal(result.receipt.projections.length, 4);
   assert.equal(result.content.documents.length, 2);
+  assert.equal(result.content.documents.find((document) => document.id === "decision").navLabel, "Decide");
+  assert.equal(result.content.documents.find((document) => document.id === "decision").register, "practitioner");
   assert.equal(result.content.presentation.sourceStatus, "draft");
   assert.deepEqual(result.content.assets, [
     { source: "presentation/index.html", asset: "/presentation/index.html" },
@@ -285,6 +423,47 @@ test("imports a draft Git-manifest package without inventing a Blueprint account
   ]);
 });
 
+test("carries source-owned work areas, concise labels, and reader register", async () => {
+  const fx = await gitManifestFixture();
+  await write(resolve(fx.sourceRoot, "work-library.publication.yml"), sectionalGitManifest());
+  const revision = await commit(fx.sourceRoot, "sectional navigation fixture");
+  await writeRegistry(fx.portalRoot, fx.sourceRoot, revision, { adapter: "git-manifest" });
+
+  const result = await buildSourcePackage({ projectRoot: fx.portalRoot, generatedAt: "2026-08-12T12:00:00.000Z" });
+
+  assert.deepEqual(result.content.navigation.sections.map(({ id, entry }) => ({ id, entry })), [
+    { id: "decision", entry: "/" },
+    { id: "reference", entry: "/reference/requirements" },
+  ]);
+  assert.deepEqual(
+    result.content.documents.map(({ id, navLabel, register, section, group }) => ({ id, navLabel, register, section, group })),
+    [
+      { id: "scope", navLabel: "Open decision", register: "lay", section: "decision", group: "Needs a decision" },
+      { id: "requirements", navLabel: "Source requirements", register: "practitioner", section: "reference", group: "Reference" },
+    ],
+  );
+});
+
+test("blocks duplicate labels inside one work area and oversized flat cases", async () => {
+  const duplicate = await gitManifestFixture();
+  await write(resolve(duplicate.sourceRoot, "work-library.publication.yml"), sectionalGitManifest({ duplicateLabel: true }));
+  const duplicateRevision = await commit(duplicate.sourceRoot, "duplicate navigation label fixture");
+  await writeRegistry(duplicate.portalRoot, duplicate.sourceRoot, duplicateRevision, { adapter: "git-manifest" });
+  await assert.rejects(
+    buildSourcePackage({ projectRoot: duplicate.portalRoot, generatedAt: "2026-08-12T12:00:00.000Z" }),
+    (error) => error instanceof AdapterFailure && error.code === "duplicate-nav-label",
+  );
+
+  const overloaded = await gitManifestFixture();
+  await write(resolve(overloaded.sourceRoot, "work-library.publication.yml"), overloadedGitManifest());
+  const overloadedRevision = await commit(overloaded.sourceRoot, "flat navigation overload fixture");
+  await writeRegistry(overloaded.portalRoot, overloaded.sourceRoot, overloadedRevision, { adapter: "git-manifest" });
+  await assert.rejects(
+    buildSourcePackage({ projectRoot: overloaded.portalRoot, generatedAt: "2026-08-12T12:00:00.000Z" }),
+    (error) => error instanceof AdapterFailure && error.code === "navigation-overload",
+  );
+});
+
 test("stages one explicitly mapped HTML work product outside presentation/", async () => {
   const fx = await gitManifestFixture();
   await write(resolve(fx.sourceRoot, "work-library.publication.yml"), htmlGitManifest());
@@ -299,6 +478,26 @@ test("stages one explicitly mapped HTML work product outside presentation/", asy
   assert.equal(result.content.presentation.source, "docs/package/assessment.html");
   assert.equal(result.receipt.projections[0].asset_path, "index.html");
   assert.match(await readFile(resolve(fx.portalRoot, "public/presentation/index.html"), "utf8"), /Assessment/);
+});
+
+test("stages multiple HTML work products with independent routes", async () => {
+  const fx = await gitManifestFixture();
+  await write(resolve(fx.sourceRoot, "work-library.publication.yml"), multipleHtmlGitManifest());
+  await write(resolve(fx.sourceRoot, "presentation/index.html"), "<!doctype html><title>Primary</title>");
+  await write(resolve(fx.sourceRoot, "presentation/comparison.html"), "<!doctype html><title>Comparison</title>");
+  const revision = await commit(fx.sourceRoot, "multiple html fixture");
+  await writeRegistry(fx.portalRoot, fx.sourceRoot, revision, { adapter: "git-manifest" });
+
+  const result = await buildSourcePackage({ projectRoot: fx.portalRoot, generatedAt: "2026-08-02T12:00:00.000Z" });
+
+  assert.equal(result.content.presentation.id, "primary");
+  assert.deepEqual(result.content.presentations.map(({ id, route, asset }) => ({ id, route, asset })), [
+    { id: "primary", route: "/presentation", asset: "/presentation/index.html" },
+    { id: "comparison", route: "/comparison", asset: "/presentation/comparison.html" },
+  ]);
+  assert.match(await readFile(resolve(fx.portalRoot, "public/presentation/comparison.html"), "utf8"), /Comparison/);
+  assert.ok(result.receipt.routes.includes("/library/case/fixture-case/comparison"));
+  assert.ok(result.receipt.routes.includes("/presentation/comparison.html"));
 });
 
 test("blocks an asset path that escapes the case-owned asset root", async () => {
@@ -360,7 +559,7 @@ test("rejects embedded remote credentials and a cache whose origin changed", asy
   const credentialed = await fixture();
   await writeRegistry(
     credentialed.portalRoot,
-    "https://secret@example.test/fixture.git",
+    "https://secret@example.test/repo.git",
     credentialed.firstCommit,
     { repositoryKind: "remote" },
   );

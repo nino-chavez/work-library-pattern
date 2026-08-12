@@ -114,9 +114,9 @@ jobs:
 
           {
             printf 'Moves the `%s` pin in `sources.yml` to `%s`.\n\n' "$SOURCE_ID" "$COMMIT"
-            printf 'Merging this publishes that source'"'"'s current documents.\n'
-            printf 'Nothing deploys until it is merged — that is what the pin is for,\n'
-            printf 'while sources carry `access_policy: owner-protected-preview`\n'
+            printf 'Merging this publishes that source'"'"'s current documents to the\n'
+            printf 'deployed portal. Nothing deploys until it is merged — that is what the\n'
+            printf 'pin is for, while sources carry `access_policy: owner-protected-preview`\n'
             printf 'and `maximum_clearance: internal`.\n\n'
             printf 'Before merging, confirm the source commit is the one you want readers to see.\n\n'
             printf 'Raised automatically by `bump-source-pin.yml`.\n'

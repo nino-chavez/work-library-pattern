@@ -21,8 +21,7 @@ export const shelves: readonly ShelfDefinition[] = [
     useWhen: "You need a direction, a bounded next step, or a clear reason not to make a broader commitment yet.",
     boundary: "A recommendation is not proof. Each case keeps its evidence limits and unresolved authorization visible.",
     caseIds: [
-      "specchain",
-      "forge-signal",
+      "iphone-dictation",
     ],
   },
   {
@@ -33,7 +32,11 @@ export const shelves: readonly ShelfDefinition[] = [
     useWhen: "You need a reusable way to frame, create, review, or govern similar work.",
     boundary: "A method can make work more traceable. It cannot make weak evidence true or authorize a decision.",
     caseIds: [
+      "forge-signal",
+      "forge-site",
+      "specchain",
       "provenance-labels",
+      "four-questions",
     ],
   },
   {
@@ -44,7 +47,7 @@ export const shelves: readonly ShelfDefinition[] = [
     useWhen: "You need to inspect a narrow result and understand how far its conclusion may travel.",
     boundary: "One positive result supports the next test. It does not authorize a program, platform, or universal standard.",
     caseIds: [
-      "four-questions",
+      "portfolio-review",
     ],
   },
 ] as const;

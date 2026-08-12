@@ -11,25 +11,85 @@ import {
 import { dirname, isAbsolute, posix, resolve } from "node:path";
 import { parseYamlSubset } from "./yaml-subset.mjs";
 
-const BUILDER_VERSION = "work-library-source-adapter/0.6.0";
+const BUILDER_VERSION = "work-library-source-adapter/0.7.0";
 const REGISTRY_SCHEMA = "work-library-sources/0";
 const PUBLICATION_SCHEMA = "work-library-publication/0";
 const ACCOUNT_SCHEMA = "actor-output/1";
 const RECEIPT_SCHEMA = "work-library-build-receipt/0";
-const CONTENT_SCHEMA = "work-library-content/3";
+const CONTENT_SCHEMA = "work-library-content/5";
 const SUPPORTED_ADAPTERS = new Set(["blueprint", "git-manifest"]);
+// The portal owns its routes; the source owns its content. A case route is
+// therefore built from a portal constant, not from the `collection` slug the
+// source manifest happens to declare. Routing off `collection` made every
+// pinned source's vocabulary choice a public URL the portal could not change.
+const CASE_ROUTE_PREFIX = "/library/case";
+// The vocabulary below is defined semantically in docs/ONTOLOGY.md. Change the
+// two together.
 const SUPPORTED_RENDERERS = new Set([
+  "markdown-document",
+  "html-presentation",
+  "static-asset",
+  // Legacy renderer names, accepted until every pinned source declares `kind`.
   "executive-decision",
   "executive-brief",
-  "html-presentation",
   "evidence-register",
   "strategy-memo",
   "functional-guidance",
   "case-history",
   "reference-document",
   "reference-history",
-  "static-asset",
 ]);
+const DOCUMENT_KINDS = new Set([
+  "decision",
+  "proposal",
+  "questions",
+  "brief",
+  "status",
+  "assessment",
+  "analysis",
+  "evidence",
+  "receipt",
+  "plan",
+  "guidance",
+  "procedure",
+  "specification",
+  "method",
+  "reference",
+  "history",
+]);
+const KIND_GROUP = new Map([
+  ["brief", "Start here"],
+  ["decision", "Needs a decision"],
+  ["proposal", "Needs a decision"],
+  ["questions", "Needs a decision"],
+  ["status", "Current state"],
+  ["assessment", "Current state"],
+  ["analysis", "Current state"],
+  ["evidence", "Evidence"],
+  ["receipt", "Evidence"],
+  ["plan", "Plan the work"],
+  ["guidance", "Run the work"],
+  ["procedure", "Run the work"],
+  ["specification", "Reference"],
+  ["method", "Reference"],
+  ["reference", "Reference"],
+  ["history", "History"],
+]);
+const LEGACY_RENDERER_KIND = new Map([
+  ["executive-decision", "decision"],
+  ["executive-brief", "brief"],
+  ["strategy-memo", "decision"],
+  ["evidence-register", "evidence"],
+  ["functional-guidance", "guidance"],
+  ["reference-document", "reference"],
+  ["reference-history", "history"],
+  ["case-history", "history"],
+]);
+const DOCUMENT_STANDINGS = new Set(["conditional", "superseded"]);
+const DOCUMENT_REGISTERS = new Set(["lay", "practitioner"]);
+const MAX_FLAT_NAVIGATION_ITEMS = 24;
+const MAX_SECTION_NAVIGATION_ITEMS = 24;
+const MAX_NAV_LABEL_LENGTH = 48;
 const CLEARANCE = new Map([
   ["public", 0],
   ["recipient-safe", 1],
@@ -205,20 +265,28 @@ function uniqueBy(items, field, label) {
   }
 }
 
-function stateFor(output, renderer) {
+function stateFor(output, renderer, standing) {
+  if (standing) return standing;
   if (renderer === "functional-guidance") return "conditional";
   if (renderer === "reference-history") return "superseded";
   if (output.status === "draft") return "draft";
   return "ready";
 }
 
-function groupFor(renderer) {
-  if (["executive-decision", "executive-brief", "strategy-memo"].includes(renderer)) return "Decide";
-  if (renderer === "evidence-register") return "Proof";
-  if (renderer === "functional-guidance") return "Implications";
-  if (["reference-document", "reference-history"].includes(renderer)) return "Reference";
-  if (renderer === "case-history") return "History";
-  block("unsupported-renderer", `renderer has no document group: ${renderer}`);
+function kindFor(projection) {
+  if (projection.kind != null) {
+    if (!DOCUMENT_KINDS.has(projection.kind)) block("unsupported-kind", `unsupported kind: ${projection.kind}`);
+    return projection.kind;
+  }
+  const legacy = LEGACY_RENDERER_KIND.get(projection.render_as);
+  if (!legacy) block("missing-kind", `projection ${projection.id} declares no kind and render_as ${projection.render_as} implies none`);
+  return legacy;
+}
+
+function groupFor(kind) {
+  const group = KIND_GROUP.get(kind);
+  if (!group) block("unsupported-kind", `kind has no rail group: ${kind}`);
+  return group;
 }
 
 function publicationAllows(mode, status) {
@@ -326,6 +394,22 @@ export async function buildSourcePackage(options = {}) {
         block("missing-catalog-field", `publication manifest catalog has no ${field}`);
       }
     }
+    const sections = manifest.navigation?.sections ?? [];
+    if (manifest.navigation != null && (!Array.isArray(sections) || sections.length < 2)) {
+      block("invalid-navigation", "sectional navigation requires at least two sections");
+    }
+    if (Array.isArray(sections) && sections.length > 0) {
+      uniqueBy(sections, "id", "navigation section");
+      uniqueBy(sections, "entry", "navigation section");
+      for (const section of sections) {
+        for (const field of ["label", "summary"]) {
+          if (typeof section[field] !== "string" || !section[field].trim()) {
+            block("missing-field", `navigation section ${section.id} has no ${field}`);
+          }
+        }
+        assertSafeRoute(section.entry, `navigation section ${section.id} entry`);
+      }
+    }
     if (Array.isArray(manifest.collection_candidates) && !manifest.collection_candidates.includes(source.collection)) {
       block("collection-mismatch", `registry collection ${source.collection} is not a source candidate`);
     }
@@ -370,6 +454,78 @@ export async function buildSourcePackage(options = {}) {
     if (!Array.isArray(projections) || projections.length === 0) block("empty-projection", "publication manifest has no projections");
     uniqueBy(projections, "id", "projection");
     uniqueBy(projections, "route", "projection");
+    const navigableProjections = projections.filter((projection) => projection.render_as !== "static-asset");
+    if (navigableProjections.length > MAX_FLAT_NAVIGATION_ITEMS && sections.length === 0) {
+      block(
+        "navigation-overload",
+        `${navigableProjections.length} navigable projections require source-owned sections; flat cases may publish at most ${MAX_FLAT_NAVIGATION_ITEMS}`,
+      );
+    }
+    const sectionIds = new Set(sections.map((section) => section.id));
+    const navigationByProjection = new Map();
+    const sectionCounts = new Map(sections.map((section) => [section.id, 0]));
+    const labelsBySection = new Map();
+
+    for (const projection of navigableProjections) {
+      if (!projection.label) block("missing-field", `projection ${projection.id} has no label`);
+      if (projection.nav_label != null && (typeof projection.nav_label !== "string" || !projection.nav_label.trim())) {
+        block("invalid-nav-label", `projection ${projection.id} has an empty nav_label`);
+      }
+      if (sections.length > 0 && projection.nav_label == null) {
+        block("missing-nav-label", `projection ${projection.id} is in a sectional case but has no concise nav_label`);
+      }
+      const navLabel = (projection.nav_label ?? projection.label).trim();
+      if (projection.nav_label != null && navLabel.length > MAX_NAV_LABEL_LENGTH) {
+        block(
+          "nav-label-too-long",
+          `projection ${projection.id} nav label is ${navLabel.length} characters; maximum is ${MAX_NAV_LABEL_LENGTH}`,
+        );
+      }
+      const register = projection.register ?? "lay";
+      if (!DOCUMENT_REGISTERS.has(register)) {
+        block("unsupported-register", `projection ${projection.id} has unsupported register: ${register}`);
+      }
+
+      let section = null;
+      if (sections.length > 0) {
+        if (typeof projection.section !== "string" || !sectionIds.has(projection.section)) {
+          block("unknown-section", `projection ${projection.id} does not name a declared navigation section`);
+        }
+        section = projection.section;
+        sectionCounts.set(section, sectionCounts.get(section) + 1);
+      } else if (projection.section != null) {
+        block("unexpected-section", `projection ${projection.id} names a section but the manifest declares no sectional navigation`);
+      }
+
+      if (sections.length > 0) {
+        const labelScope = section;
+        const normalizedLabel = navLabel.toLocaleLowerCase("en-US");
+        const scopedLabels = labelsBySection.get(labelScope) ?? new Set();
+        if (scopedLabels.has(normalizedLabel)) {
+          block("duplicate-nav-label", `duplicate navigation label in section ${section}: ${navLabel}`);
+        }
+        scopedLabels.add(normalizedLabel);
+        labelsBySection.set(labelScope, scopedLabels);
+      }
+      navigationByProjection.set(projection.id, { navLabel, register, section });
+    }
+
+    if (sections.length > 0) {
+      const sectionForRoute = new Map(
+        navigableProjections.map((projection) => [projection.route, projection.section]),
+      );
+      for (const section of sections) {
+        if (sectionForRoute.get(section.entry) !== section.id) {
+          block("missing-section-entry", `navigation section ${section.id} entry is not a projected route in that section: ${section.entry}`);
+        }
+        if (sectionCounts.get(section.id) > MAX_SECTION_NAVIGATION_ITEMS) {
+          block(
+            "navigation-overload",
+            `navigation section ${section.id} has ${sectionCounts.get(section.id)} items; maximum is ${MAX_SECTION_NAVIGATION_ITEMS}`,
+          );
+        }
+      }
+    }
     const maximumClearance = source.maximum_clearance ?? "internal";
     if (!CLEARANCE.has(maximumClearance)) block("unknown-clearance", `unknown registry clearance: ${maximumClearance}`);
     if (!publicationAllows(source.publication, publicationOutput.status)) {
@@ -387,11 +543,19 @@ export async function buildSourcePackage(options = {}) {
     const documents = [];
     const stagedAssets = [];
     const stagedAssetPaths = new Set();
-    let presentation = null;
+    const presentations = [];
 
     for (const projection of projections) {
       if (!SUPPORTED_RENDERERS.has(projection.render_as)) block("unsupported-renderer", `unsupported render_as: ${projection.render_as}`);
+      if (projection.standing != null && !DOCUMENT_STANDINGS.has(projection.standing)) {
+        block("unsupported-standing", `unsupported standing: ${projection.standing}`);
+      }
       if (!projection.label) block("missing-field", `projection ${projection.id} has no label`);
+      const navigationFields = navigationByProjection.get(projection.id) ?? {
+        navLabel: null,
+        register: null,
+        section: null,
+      };
       assertSafeSourcePath(projection.artifact, `projection ${projection.id} artifact`);
       assertSafeRoute(projection.route, `projection ${projection.id} route`);
       if (excluded.some((pattern) => globMatches(pattern, projection.artifact))) {
@@ -420,6 +584,9 @@ export async function buildSourcePackage(options = {}) {
       }
 
       const stagesAsset = ["html-presentation", "static-asset"].includes(projection.render_as);
+      if (stagesAsset && projection.kind != null) {
+        block("unexpected-kind", `projection ${projection.id} stages an asset and takes no kind`);
+      }
       if (!stagesAsset && projection.asset_path != null) {
         block("unexpected-asset-path", `projection ${projection.id} sets asset_path but does not stage an asset`);
       }
@@ -452,6 +619,9 @@ export async function buildSourcePackage(options = {}) {
         artifact: projection.artifact,
         render_as: projection.render_as,
         route: projection.route,
+        nav_label: navigationFields.navLabel,
+        register: navigationFields.register,
+        section: navigationFields.section,
         source_status: output.status,
         clearance: output.clearance,
         asset_path: assetPath,
@@ -462,32 +632,39 @@ export async function buildSourcePackage(options = {}) {
       if (stagesAsset) {
         stagedAssets.push({ projection, blob, assetPath });
         if (projection.render_as === "html-presentation") {
-          if (presentation) block("duplicate-presentation", "only one HTML presentation is supported in the proof adapter");
-          presentation = {
+          presentations.push({
             id: projection.id,
             label: projection.label,
+            navLabel: navigationFields.navLabel,
             route: projection.route,
             asset: `${publicAssetBase}/${assetPath}`,
             source: projection.artifact,
             sourceStatus: output.status,
-            state: stateFor(output, projection.render_as),
+            state: stateFor(output, projection.render_as, projection.standing),
             humanValidation: output.assurance?.human_validation ?? "pending",
-          };
+            register: navigationFields.register,
+            section: navigationFields.section,
+          });
         }
         continue;
       }
 
+      const kind = kindFor(projection);
       documents.push({
         id: projection.id,
         route: projection.route,
-        group: groupFor(projection.render_as),
-        state: stateFor(output, projection.render_as),
+        kind,
+        group: groupFor(kind),
+        state: stateFor(output, projection.render_as, projection.standing),
         sourceStatus: output.status,
         humanValidation: output.assurance?.human_validation ?? "pending",
         label: projection.label,
+        navLabel: navigationFields.navLabel,
         source: projection.artifact,
         output: projection.output,
         renderAs: projection.render_as,
+        register: navigationFields.register,
+        section: navigationFields.section,
         content: blob.buffer.toString("utf8"),
       });
     }
@@ -497,14 +674,14 @@ export async function buildSourcePackage(options = {}) {
     }
 
     artifactRecords.sort((left, right) => left.projection.localeCompare(right.projection));
-    const caseBase = `/${source.collection}/${source.id}`;
+    const caseBase = `${CASE_ROUTE_PREFIX}/${source.id}`;
     const emittedRoutes = new Set();
     for (const document of documents) emittedRoutes.add(document.route === "/" ? caseBase : `${caseBase}${document.route}`);
     for (const asset of stagedAssets) {
       emittedRoutes.add(`${publicAssetBase}/${asset.assetPath}`);
       if (asset.projection.render_as === "html-presentation") emittedRoutes.add(`${caseBase}${asset.projection.route}`);
     }
-    if (presentation) emittedRoutes.add(presentation.asset);
+    for (const presentation of presentations) emittedRoutes.add(presentation.asset);
 
     const stableInputs = {
       case_id: source.id,
@@ -549,16 +726,20 @@ export async function buildSourcePackage(options = {}) {
       publicationState: publicationOutput.status,
       caseId: source.id,
       collection: source.collection,
-      client: source.client ?? "unscoped",
+      client: source.client ?? "personal",
       caseBase,
       catalog,
+      navigation: sections.length > 0 ? { sections } : null,
       receipt: {
         id: inputDigest,
         verdict: receipt.verdict,
         projectionCount: projections.length,
         artifactCount: artifactRecords.length,
       },
-      presentation,
+      // Keep the singular field for older portal consumers while allowing a
+      // case to publish more than one independently routed HTML work product.
+      presentation: presentations[0] ?? null,
+      presentations,
       assets: stagedAssets.map(({ projection, assetPath }) => ({
         source: projection.artifact,
         asset: `${publicAssetBase}/${assetPath}`,

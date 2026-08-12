@@ -1,32 +1,26 @@
 {
   "version": 1,
-  "surface": "front door and job shelves",
-  "status": "current",
-  "reviewedAt": "2026-08-07T15:41:44.508Z",
-  "reviewedBy": "Claude agent walk; not human approval",
-  "method": "Each route below was rendered through the production Worker entry point and read as text. Routes exercised only by a test assertion are not listed.",
+  "surface": "private front door and job shelves",
+  "reviewedAt": "2026-08-12T15:30:00.390Z",
+  "reviewedBy": "Claude agent (Opus 5); not human approval",
+  "method": "Programmatic walkthrough of the built Cloudflare Worker (dist/server/index.js) through its own fetch handler on 2026-08-12. Every route below was requested with a real signed session cookie and its server-rendered HTML was read. No browser was driven, so this record makes no claim about layout, viewport behaviour, or overflow.",
+  "sourceDigest": "sha256:6d4b57376eaefd12f990aa4175876b2d4f4643272b0fccd904420da139c433b8",
+  "sourceDigestFormula": "sha256 over each sourceRoot in reader-contract order, as \"<path>\\0<byte length>\\0<file bytes>\\0\"; a missing file contributes \"<path>\\0missing\\0\". Recompute from a checkout to check this record against the sources it claims to have reviewed.",
+  "sourceFiles": 10,
   "routesWalked": [
-    "/",
-    "/library",
-    "/library/decisions",
-    "/library/methods",
-    "/library/proofs",
-    "/methods/experience-states"
+    "/ (locked) \u2192 200; 441 chars of copy; no deny term present",
+    "/library (owner scope) \u2192 200; 1457 chars of copy; no deny term present",
+    "/library/decisions (owner scope) \u2192 200; 1102 chars of copy; no deny term present",
+    "/library/methods (owner scope) \u2192 200; 3029 chars of copy; no deny term present",
+    "/library/proofs (owner scope) \u2192 200; 1067 chars of copy; no deny term present",
+    "/library/experience-states (owner scope) \u2192 200; 981 chars of copy; no deny term present",
+    "/library (nc-demos scope) \u2192 200; 1451 chars of copy; no deny term present"
   ],
-  "sourceDigest": "sha256:8fc7aec76a4607b26a7754c8c475198d9d425fa3f4b77c767b975146b20ff686",
-  "sourceFiles": 11,
   "scope": [
-    "the gate states what the shared phrase does and does not establish",
-    "three shelves, each with its own reader question and boundary line",
-    "no case title reaches an unauthenticated reader",
-    "failure states name the next action, not only the condition"
-  ],
-  "findings": [
-    "Fixed during this walk: a shelf holding one case read \"1 cases\". Never visible before, because no shelf held fewer than four.",
-    "Changed during this walk: two placeholder examples on the experience-states page used client-flavoured nouns."
-  ],
-  "doesNotEstablish": [
-    "executive, source-owner, or any human approval of the cases shown",
-    "that the source content is correct, only that it matches its pinned commit"
+    "Locked front door: passphrase form only, no case named, no shelf named.",
+    "Owner scope: three shelves carrying 1 Decision, 5 Methods, 1 Proof; source-authority boundary present; counts labelled as navigation aid, not value.",
+    "nc-demos scope: no shelf grid \u2014 the two in-scope cases in reading order, with the sentence saying this is everything that phrase opens.",
+    "Failure-state reference reachable from the library footer and redirecting when locked.",
+    "Neither deny term ('generalized ingestion', 'canonicalization') appears on any walked page."
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "surface": "decision encounter",
+  "reviewedAt": "2026-08-12T15:30:00.390Z",
+  "reviewedBy": "Claude agent (Opus 5); not human approval",
+  "method": "Programmatic walkthrough of the built Cloudflare Worker (dist/server/index.js) through its own fetch handler on 2026-08-12. Every route below was requested with a real signed session cookie and its server-rendered HTML was read. No browser was driven, so this record makes no claim about layout, viewport behaviour, or overflow.",
+  "sourceDigest": "sha256:da405b5db654c8b25310e0ed59f185216c5e4366894452d095f27ea354983149",
+  "sourceDigestFormula": "sha256 over each sourceRoot in reader-contract order, as \"<path>\\0<byte length>\\0<file bytes>\\0\"; a missing file contributes \"<path>\\0missing\\0\". Recompute from a checkout to check this record against the sources it claims to have reviewed.",
+  "sourceFiles": 6,
+  "routesWalked": [
+    "/library/case/iphone-dictation (owner scope) \u2192 200; rail groups Start here; lifecycle ready; 3427 chars of copy; no deny term present",
+    "/library/case/iphone-dictation/provenance (owner scope) \u2192 200; rail groups Start here; 1352 chars of copy; no deny term present"
+  ],
+  "scope": [
+    "Case overview leads with the source's own question and its recommendation, then the authority boundary.",
+    "Source lifecycle rendered as 'ready' \u2014 the state the source published, not upgraded by the portal.",
+    "The recommendation's explicit non-goals (no custom keyboard, no automatic sending, no background capture) survive into the rendered copy.",
+    "Build receipt reachable from the case rail and states what it does not prove.",
+    "Deny term 'game-changing' absent."
+  ]
+}

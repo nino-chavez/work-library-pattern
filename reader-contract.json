@@ -2,10 +2,10 @@
   "version": 1,
   "project": "work-library-pattern",
   "defaults": {
-    "reader": "An engineer or colleague arriving without project history",
-    "job": "Understand how a source repository publishes into this portal, what the portal does and does not decide, and how far any single case's authority reaches",
+    "reader": "An authorized colleague arriving without project history or returning to a growing library",
+    "job": "Choose whether they need a decision, reusable method, or bounded proof; find the relevant case; and understand its current authority",
     "assumedKnowledge": [
-      "No familiarity with the source repositories or their internal project history"
+      "No familiarity with the source repositories or the projects they came from"
     ],
     "plainness": "lay",
     "precisionLocks": [
@@ -25,34 +25,29 @@
         "app/page.tsx",
         "worker/index.ts",
         "vite.config.ts",
-        "app/methods/page.tsx",
-        "app/methods/experience-states/page.tsx",
         "app/library/page.tsx",
         "app/library/[shelf]/page.tsx",
-        "app/components/shared-work.tsx",
+        "app/library/experience-states/page.tsx",
         "app/lib/shelves.ts",
         "app/components/portal-header.tsx",
+        "app/components/shared-work.tsx",
         "app/globals.css"
       ],
       "manualReview": {
         "evidencePath": "reader-audits/front-door-and-shelves.json"
       },
-      "reader": "An engineer or colleague arriving without project history",
-      "job": "Enter the gated library, choose the right reader job, find a case, and understand that grouping does not change its authority",
+      "reader": "An authorized colleague arriving without project history",
+      "job": "Enter the private library, choose the right reader job, find a case, and understand that grouping does not change its authority",
       "assumedKnowledge": [],
       "plainness": "lay",
       "precisionLocks": [
-        "session state and what the shared phrase does not establish",
+        "inner passphrase state",
         "primary reader job",
         "source lifecycle",
         "source version",
-        "scope filtering is access, not classification"
+        "candidate publication state"
       ],
-      "allowTerms": [
-        "Git",
-        "commit",
-        "manifest"
-      ],
+      "allowTerms": [],
       "denyTerms": [
         {
           "term": "generalized ingestion",
@@ -63,89 +58,149 @@
           "term": "canonicalization",
           "reason": "Method vocabulary does not tell a reader what is unresolved",
           "replacement": "source and owner not resolved"
-        },
-        {
-          "term": "curated collection",
-          "reason": "Implies an editorial judgment the portal does not make; admission is a source-declared manifest plus a merged pin",
-          "replacement": "the cases whose sources are pinned in sources.yml"
         }
       ]
+    },
+    {
+      "name": "decision encounter",
+      "renderedRoots": [],
+      "sourceRoots": [
+        "app/library/case/[caseId]/page.tsx",
+        "app/library/case/[caseId]/layout.tsx",
+        "app/components/markdown-document.tsx",
+        "app/components/status-badge.tsx",
+        "app/globals.css",
+        "app/generated/cases/iphone-dictation/content.json"
+      ],
+      "manualReview": {
+        "evidencePath": "reader-audits/decision-encounter.json"
+      },
+      "reader": "A decision-maker arriving without project history",
+      "job": "Decide in about three minutes whether the recommendation deserves attention, then understand the bounded decision it requests and what it deliberately excludes",
+      "assumedKnowledge": [],
+      "plainness": "lay",
+      "precisionLocks": [
+        "the recommendation and its explicit non-goals",
+        "what must be proven before more investment",
+        "one bounded slice is not a platform commitment",
+        "human authorization state",
+        "source version"
+      ],
+      "allowTerms": [
+        "Siri",
+        "iOS",
+        "on-device transcription"
+      ],
+      "denyTerms": [
+        {
+          "term": "game-changing",
+          "reason": "It is a promotional claim without a comparison or threshold",
+          "replacement": "the measured outcome and its comparison"
+        }
+      ]
+    },
+    {
+      "name": "method reference",
+      "renderedRoots": [],
+      "sourceRoots": [
+        "app/library/case/[caseId]/[...slug]/page.tsx",
+        "app/library/case/[caseId]/layout.tsx",
+        "app/components/case-navigation.tsx",
+        "app/components/rail-link.tsx",
+        "app/components/markdown-document.tsx",
+        "app/generated/cases/forge-site/content.json",
+        "app/generated/cases/specchain/content.json"
+      ],
+      "manualReview": {
+        "evidencePath": "reader-audits/method-reference.json"
+      },
+      "reader": "A practitioner deciding whether to reuse a way of working on their own project",
+      "job": "Understand what the method covers, what authority stays outside it, and where in the sequence their work starts",
+      "assumedKnowledge": [
+        "Working knowledge of the reader's own delivery practice",
+        "No familiarity with the source repositories"
+      ],
+      "plainness": "practitioner",
+      "precisionLocks": [
+        "what the method does not authorize",
+        "sequence and entry point",
+        "recovery and stop conditions",
+        "source lifecycle",
+        "source version"
+      ],
+      "allowTerms": [
+        "adapter",
+        "manifest",
+        "projection",
+        "archetype"
+      ],
+      "denyTerms": []
+    },
+    {
+      "name": "evidence and reference review",
+      "renderedRoots": [],
+      "sourceRoots": [
+        "app/library/case/[caseId]/[...slug]/page.tsx",
+        "app/library/case/[caseId]/provenance/page.tsx",
+        "app/components/markdown-document.tsx",
+        "app/generated/cases/provenance-labels/content.json",
+        "app/generated/cases/four-questions/content.json"
+      ],
+      "manualReview": {
+        "evidencePath": "reader-audits/evidence-and-reference.json"
+      },
+      "reader": "A reviewer checking whether a claim is safe to use",
+      "job": "Trace a recommendation to its evidence, see how each source was obtained, and understand which decisions the claim may support",
+      "assumedKnowledge": [
+        "Comfort with evidence classes and source citations",
+        "No familiarity with the research session or repository layout"
+      ],
+      "plainness": "practitioner",
+      "precisionLocks": [
+        "source citations",
+        "evidence classes",
+        "verification dates",
+        "important limits",
+        "decision-use labels",
+        "source version"
+      ],
+      "allowTerms": [],
+      "denyTerms": []
     },
     {
       "name": "source-backed case encounters",
       "renderedRoots": [],
       "sourceRoots": [
-        "app/methods/[caseId]/page.tsx",
-        "app/methods/[caseId]/layout.tsx",
-        "app/methods/[caseId]/[...slug]/page.tsx",
-        "app/methods/[caseId]/presentation/page.tsx",
-        "app/components/markdown-document.tsx",
-        "app/components/status-badge.tsx",
-        "app/generated/library.json"
+        "app/library/case/[caseId]/page.tsx",
+        "app/library/case/[caseId]/layout.tsx",
+        "app/library/case/[caseId]/[...slug]/page.tsx",
+        "app/library/case/[caseId]/presentation/page.tsx",
+        "app/library/case/[caseId]/provenance/page.tsx",
+        "app/components/case-navigation.tsx",
+        "app/components/rail-link.tsx",
+        "app/globals.css",
+        "app/lib/content.ts",
+        "scripts/lib/blueprint-adapter.mjs",
+        "sources.yml",
+        "app/generated/cases/forge-signal/content.json"
       ],
       "manualReview": {
         "evidencePath": "reader-audits/source-backed-cases.json"
       },
-      "reader": "A colleague reading one case to decide whether it applies to their own work",
-      "job": "Understand each source-backed package, its lifecycle, and what it does or does not authorize",
+      "reader": "An authorized colleague opening a case cold or returning to continue work",
+      "job": "Locate the current page without scanning the whole case, and understand what the source does or does not authorize",
       "assumedKnowledge": [],
       "plainness": "lay",
       "precisionLocks": [
         "source lifecycle",
         "source revision",
+        "rail groups do not create a second source or authority chain",
+        "full page titles remain distinct from concise navigation labels",
         "no unauthorized sending, implementation, or wider distribution",
-        "exact projected files",
-        "a source-owned presentation is a review object, not an approval"
+        "exact projected files"
       ],
-      "allowTerms": [
-        "Forge Signal",
-        "Forge Site",
-        "Specchain",
-        "manifest",
-        "projection"
-      ],
+      "allowTerms": [],
       "denyTerms": []
-    },
-    {
-      "name": "build receipt and provenance review",
-      "renderedRoots": [],
-      "sourceRoots": [
-        "app/methods/[caseId]/provenance/page.tsx",
-        "app/generated/receipts.json",
-        "scripts/import-blueprint-source.mjs",
-        "scripts/lib/blueprint-adapter.mjs",
-        "sources.yml"
-      ],
-      "manualReview": {
-        "evidencePath": "reader-audits/build-receipt.json"
-      },
-      "reader": "A reviewer checking whether a rendered claim can be traced back to a real commit",
-      "job": "Trace a case to its exact source revision, the files that were admitted, and the authority the import did not establish",
-      "assumedKnowledge": [
-        "Comfort reading a commit hash and a file allowlist"
-      ],
-      "plainness": "practitioner",
-      "precisionLocks": [
-        "source commit and pin equality",
-        "declared file count",
-        "adapter and transport",
-        "publication state",
-        "what the receipt explicitly does not prove"
-      ],
-      "allowTerms": [
-        "allowlist",
-        "receipt",
-        "adapter",
-        "git-manifest",
-        "SHA-256"
-      ],
-      "denyTerms": [
-        {
-          "term": "verified",
-          "reason": "The import proves a commit matched a pin; it establishes nothing about whether the content is correct or approved",
-          "replacement": "the import matched the pinned commit"
-        }
-      ]
     }
   ]
 }

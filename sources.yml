@@ -1,11 +1,17 @@
 schema: work-library-sources/0
 
-# Every source is pinned to an exact 40-character commit. The adapter fetches
-# `fetch_ref`, then hard-fails unless `ref` is reachable from it and equals
-# `expected_commit`. Moving a pin is a reviewed pull request, not a push.
+# Every source is pinned to a full 40-character commit. `ref` is what the
+# adapter checks out; `expected_commit` is what it must find. A mismatch blocks
+# the whole import, so the library cannot publish a moving target.
 #
-# All five sources below are public repositories fetched over https, so this
-# demo builds with no credentials. `client` is an access scope, not a customer.
+# `collection: commerce` is not the employer name. It is the collection slug
+# each pinned manifest declares under `collection_candidates`, and it is the
+# only value all seven of these commits accept. Changing it here would fail
+# validation — which is the pin contract working as designed: you cannot
+# retroactively edit vocabulary a source already published. Portal routes do
+# not derive from it; see CASE_ROUTE_PREFIX in scripts/lib/blueprint-adapter.mjs.
+#
+# `client` is an access scope, not a customer. It is never rendered.
 
 sources:
   - id: forge-signal
@@ -13,33 +19,74 @@ sources:
     repository_kind: remote
     repository: https://github.com/nino-chavez/forge-signal.git
     fetch_ref: codex/work-library-publication
-    ref: 0dc34c9d8e086727c55e685ed671b720b7be6457
-    expected_commit: 0dc34c9d8e086727c55e685ed671b720b7be6457
+    ref: 61929f3cd5205d49ea698ce2d9c0d24bc54d5eaa
+    expected_commit: 61929f3cd5205d49ea698ce2d9c0d24bc54d5eaa
     manifest: work-library.publication.yml
-    client: tools
-    collection: methods
+    client: personal
+    collection: commerce
     access_policy: owner-protected-preview
     publication: preview
     maximum_clearance: internal
 
+  - id: forge-site
+    adapter: git-manifest
+    repository_kind: remote
+    repository: https://github.com/nino-chavez/forge-site.git
+    fetch_ref: codex/work-library-publication
+    ref: 3496dd240daba0864476edef7f750736dd4dad5f
+    expected_commit: 3496dd240daba0864476edef7f750736dd4dad5f
+    manifest: work-library.publication.yml
+    client: personal
+    collection: commerce
+    access_policy: owner-protected-preview
+    publication: preview
+    maximum_clearance: internal
 
   - id: specchain
     adapter: git-manifest
     repository_kind: remote
     repository: https://github.com/nino-chavez/specchain.git
     fetch_ref: codex/work-library-publication
-    ref: c269d4cee0c6b801322e2db51a091c2d1c01c9e9
-    expected_commit: c269d4cee0c6b801322e2db51a091c2d1c01c9e9
+    ref: 6608b1fd80c9ed7b2830922238a810784a2b3fc8
+    expected_commit: 6608b1fd80c9ed7b2830922238a810784a2b3fc8
     manifest: work-library.publication.yml
-    client: tools
-    collection: methods
+    client: personal
+    collection: commerce
     access_policy: owner-protected-preview
     publication: preview
     maximum_clearance: internal
 
-  # Two cases from one repository at one commit, separated only by which
-  # manifest the adapter is pointed at. Both carry a source-owned HTML
-  # presentation, which exercises the case-owned asset root.
+  - id: iphone-dictation
+    adapter: git-manifest
+    repository_kind: remote
+    repository: git@github.com:nino-chavez/ios-dictation-design.git
+    fetch_ref: codex/work-library-publication
+    ref: d71662b24283e2cee918bce58550f75c4f82a583
+    expected_commit: d71662b24283e2cee918bce58550f75c4f82a583
+    manifest: work-library.publication.yml
+    client: personal
+    collection: commerce
+    access_policy: owner-protected-preview
+    publication: preview
+    maximum_clearance: internal
+
+  - id: portfolio-review
+    adapter: git-manifest
+    repository_kind: remote
+    repository: git@github.com:nino-chavez/ninochavez-portfolio-review.git
+    fetch_ref: codex/work-library-publication
+    ref: 9ab8340eab935e38d61a9398c20ffdf869dc1203
+    expected_commit: 9ab8340eab935e38d61a9398c20ffdf869dc1203
+    manifest: work-library.publication.yml
+    client: personal
+    collection: commerce
+    access_policy: owner-protected-preview
+    publication: preview
+    maximum_clearance: internal
+
+  # Two cases from one source repository, under their own access scope. This is
+  # what makes the scoped-phrase behaviour demonstrable: a `nc-demos` phrase
+  # opens these two and nothing else.
   - id: provenance-labels
     adapter: git-manifest
     repository_kind: remote
@@ -48,8 +95,8 @@ sources:
     ref: a52ba9d539de43b5b9360ea3fb2854d312e154f9
     expected_commit: a52ba9d539de43b5b9360ea3fb2854d312e154f9
     manifest: work-library.provenance.publication.yml
-    client: applied
-    collection: methods
+    client: nc-demos
+    collection: commerce
     access_policy: owner-protected-preview
     publication: preview
     maximum_clearance: internal
@@ -62,8 +109,8 @@ sources:
     ref: a52ba9d539de43b5b9360ea3fb2854d312e154f9
     expected_commit: a52ba9d539de43b5b9360ea3fb2854d312e154f9
     manifest: work-library.four-questions.publication.yml
-    client: applied
-    collection: methods
+    client: nc-demos
+    collection: commerce
     access_policy: owner-protected-preview
     publication: preview
     maximum_clearance: internal

@@ -7,7 +7,7 @@ interface Env {
   ASSETS: Fetcher;
   WORK_LIBRARY_PASSPHRASE?: string;
   WORK_LIBRARY_SESSION_SECRET?: string;
-  /** JSON object mapping client slug -> passphrase, e.g. {"tools":"...","applied":"..."}. */
+  /** JSON object mapping client slug -> passphrase, e.g. {"personal":"...","nc-demos":"..."}. */
   WORK_LIBRARY_CLIENT_PHRASES?: string;
   IMAGES: {
     input(stream: ReadableStream): {
@@ -107,9 +107,17 @@ function mergeScopes(existing: string | null, granted: string) {
   return [...merged].sort().join(SCOPE_SEPARATOR);
 }
 
-/** Case id for client-gated paths: /methods/<caseId>[/...] pages and /assets/cases/<caseId>/... assets. */
+/**
+ * Case id for client-gated paths: /library/case/<caseId>[/...] pages and
+ * /assets/cases/<caseId>/... assets.
+ *
+ * The `case/` segment is load-bearing. Matching `^/library/([^/]+)` instead
+ * would return the shelf slug, `caseClients[...]` would be undefined, and every
+ * case page would render 200 for every session — access control off, nothing
+ * visibly broken.
+ */
 function gatedCaseId(pathname: string) {
-  const page = pathname.match(/^\/methods\/([^/]+)/);
+  const page = pathname.match(/^\/library\/case\/([^/]+)/);
   if (page) return page[1];
   const asset = pathname.match(/^\/assets\/cases\/([^/]+)\//);
   return asset ? asset[1] : null;
@@ -119,7 +127,7 @@ function safeNext(value: FormDataEntryValue | string | null) {
   const candidate = String(value ?? "");
   try {
     const url = new URL(candidate, "https://work-library.local");
-    const permitted = url.pathname === "/library" || url.pathname.startsWith("/library/") || url.pathname === "/methods" || url.pathname.startsWith("/methods/");
+    const permitted = url.pathname === "/library" || url.pathname.startsWith("/library/");
     if (url.origin === "https://work-library.local" && permitted) return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     // Fall through to the safe library default.
@@ -197,7 +205,9 @@ const worker = {
       if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
       const form = await request.formData();
       const next = safeNext(form.get("next"));
-      const supplied = String(form.get("passphrase") ?? "");
+      // Trim to match the configured side: env values are trimmed at read, and a
+      // mobile keyboard's trailing autocomplete space rejects a correct phrase.
+      const supplied = String(form.get("passphrase") ?? "").trim();
 
       let granted: string | null = null;
       if (await passphraseMatches(supplied, configuredSecrets.passphrase, configuredSecrets.sessionSecret)) {

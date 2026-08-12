@@ -37,7 +37,7 @@ function mermaidSource(children: ReactNode) {
   return String(code.props.children ?? "").replace(/\n$/, "");
 }
 
-export function MarkdownDocument({ content, libraryCase, documentSource = "" }: { content: string; libraryCase?: LibraryCase; documentSource?: string }) {
+export function MarkdownDocument({ content, libraryCase, documentSource = "" }: { content: string; libraryCase: LibraryCase; documentSource?: string }) {
   // Canonical Markdown uses HTML break tags in compact metadata blocks.
   // ReactMarkdown escapes raw HTML by default, so translate only that one
   // presentation primitive outside fenced source before rendering.

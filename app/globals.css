@@ -223,17 +223,26 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monos
 .state-stale { border-color: #c17800; }
 .state-draft { border-color: var(--iris); }
 
-.dossier-shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: calc(100svh - 68px); }
+.dossier-shell { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: calc(100svh - 68px); }
 .dossier-rail { position: sticky; top: 68px; height: calc(100svh - 68px); overflow: auto; padding: 28px 22px 22px; border-right: 1px solid var(--line); background: #eeeae9; }
-.dossier-title { display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: center; margin: 26px 0 30px; }
+.dossier-title { display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: center; margin: 26px 0 22px; }
 .case-monogram { display: grid; width: 42px; height: 42px; place-items: center; color: var(--white); background: var(--ink); border-radius: 4px; font-size: 12px; font-weight: 820; }
 .dossier-title strong, .dossier-title small { display: block; }
 .dossier-title strong { font-size: 13px; line-height: 1.25; }
 .dossier-title small { margin-top: 4px; color: var(--muted); font-size: 10px; }
+.rail-sections { padding: 0 0 18px; border-bottom: 1px solid var(--line); }
+.rail-sections > p { margin: 0 0 7px; color: var(--muted); font-size: 9px; font-weight: 820; letter-spacing: .09em; text-transform: uppercase; }
+.rail-section-links { display: grid; gap: 3px; }
+.rail-sections a { padding: 7px 8px; border-radius: 4px; color: var(--muted); font-size: 11px; font-weight: 670; line-height: 1.3; text-decoration: none; }
+.rail-sections a:hover { color: var(--iris); background: rgba(255,255,255,.65); }
+.rail-sections a[aria-current="location"] { color: var(--ink); background: var(--white); box-shadow: inset 2px 0 0 var(--iris); }
 .rail-group { margin-top: 24px; }
 .rail-group > p { margin: 0 0 7px; color: var(--muted); font-size: 9px; font-weight: 820; letter-spacing: .09em; text-transform: uppercase; }
 .rail-group a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 4px; font-size: 12px; line-height: 1.35; text-decoration: none; }
 .rail-group a:hover { color: var(--iris); background: var(--white); }
+.rail-group a[aria-current="page"] { color: var(--iris); background: var(--white); font-weight: 650; box-shadow: inset 2px 0 0 var(--iris); }
+.rail-history summary { cursor: pointer; color: var(--muted); font-size: 9px; font-weight: 820; letter-spacing: .09em; text-transform: uppercase; }
+.rail-history > div { margin-top: 7px; }
 .nav-state { color: var(--muted); font-size: 8px; font-weight: 780; letter-spacing: .04em; text-transform: uppercase; }
 .rail-provenance { display: grid; gap: 5px; margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
 .rail-provenance code { color: var(--ink); font-size: 10px; }
@@ -277,6 +286,17 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monos
 .lifecycle-notice strong { text-transform: capitalize; }
 .notice-conditional { border-color: #c57800; background: #fff6dd; }
 .notice-superseded { border-color: #77717a; background: #ece9eb; }
+.work-area-index { margin: 44px 0 58px; padding: 32px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.48); }
+.work-area-index > header { display: grid; grid-template-columns: minmax(220px, .72fr) minmax(0, 1.28fr); gap: 36px; align-items: start; }
+.work-area-index > header .eyebrow { grid-column: 1 / -1; margin-bottom: -24px; }
+.work-area-index h2 { margin: 0; font-size: clamp(32px, 4vw, 48px); font-weight: 560; letter-spacing: -.045em; line-height: 1.02; }
+.work-area-index > header > p:last-child { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.work-area-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+.work-area-card { display: grid; align-content: start; min-height: 150px; padding: 20px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--white); text-decoration: none; }
+.work-area-card:hover { border-color: var(--iris); box-shadow: 0 12px 30px rgba(23,2,69,.08); }
+.work-area-card > span { color: var(--iris); font-size: 16px; font-weight: 740; }
+.work-area-card p { margin: 10px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.work-area-card small { align-self: end; margin-top: auto; color: var(--muted); font-size: 10px; font-weight: 720; letter-spacing: .06em; text-transform: uppercase; }
 
 .markdown-document { color: var(--black); font-size: 16px; line-height: 1.66; }
 .document-page > .markdown-document { padding-top: 28px; }
@@ -370,7 +390,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monos
   .dossier-shell { display: block; }
   .dossier-rail { position: static; width: 100%; height: auto; overflow: visible; padding: 20px; border-right: 0; border-bottom: 1px solid var(--line); }
   .dossier-title { margin-block: 18px; }
-  .dossier-rail nav { display: flex; gap: 22px; overflow-x: auto; padding-bottom: 8px; }
+  .dossier-rail nav { display: block; }
+  .rail-sections { min-width: 0; padding-bottom: 14px; }
+  .rail-section-links { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .rail-section-links a { flex: none; white-space: nowrap; background: rgba(255,255,255,.5); }
+  .rail-groups { display: flex; gap: 22px; overflow-x: auto; padding: 18px 0 8px; }
   .rail-group { min-width: 170px; margin-top: 0; }
   .rail-provenance { display: none; }
   .decision-page, .document-page, .presentation-page { width: min(calc(100% - 36px), 720px); padding-top: 40px; }
@@ -381,6 +405,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monos
   .document-provenance { grid-template-columns: 1fr; }
   .presentation-notice { align-items: flex-start; flex-wrap: wrap; }
   .presentation-notice a { width: 100%; margin-left: 0; }
+  .work-area-index { padding: 24px; }
+  .work-area-index > header, .work-area-grid { grid-template-columns: 1fr; }
+  .work-area-index > header .eyebrow { grid-column: auto; margin-bottom: 0; }
   .receipt-boundary, .receipt-facts { grid-template-columns: 1fr; }
   .receipt-facts > div:nth-child(odd) { border-right: 0; }
   .receipt-row { grid-template-columns: 1fr; gap: 8px; }

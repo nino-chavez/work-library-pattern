@@ -30,8 +30,8 @@ export function SharedWork({
         <p className="eyebrow">Private knowledge work</p>
         <h1>
           {total === 1
-            ? "One document, and what it will and will not tell you."
-            : `${total} documents, in the order to read them.`}
+            ? "One case, and what it will and will not tell you."
+            : `${total} cases, in the order to read them.`}
         </h1>
         <p>
           Every case keeps its source, its evidence limits, and its

@@ -65,6 +65,10 @@ try {
   await promoteFile(resolve(stageRoot, "library.json"), resolve(projectRoot, "app/generated/library.json"));
   await promoteFile(resolve(stageRoot, "receipts.json"), resolve(projectRoot, "app/generated/receipts.json"));
   await promoteFile(resolve(stageRoot, "access-map.json"), resolve(projectRoot, "app/generated/access-map.json"));
+  // Keep case-specific snapshots beside the aggregate bundle so a reader audit
+  // can fingerprint the case it actually walked. Binding every surface to
+  // library.json made one source-pin update invalidate unrelated case reviews.
+  await promoteDirectory(resolve(stageRoot, "cases"), resolve(projectRoot, "app/generated/cases"));
   await rm(stageRoot, { recursive: true, force: true });
   await rm(resolve(projectRoot, "public/presentation"), { recursive: true, force: true });
   await rm(resolve(projectRoot, "app/generated/content.json"), { force: true });

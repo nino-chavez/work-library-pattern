@@ -31,6 +31,10 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# Wrangler's local secret file for `npm run dev`. Never committed.
+.dev.vars
+.dev.vars.*
+
 # vercel
 .vercel
 
@@ -41,11 +45,15 @@ next-env.d.ts
 /outputs/
 /work/
 
-# Gate 2 build products. Canonical content remains in the parent source repo.
+# Import build products. Canonical content stays in the owning source repo.
 /app/generated/content.json
 /app/generated/build-receipt.json
 /public/presentation/
 /app/generated/library.json
 /app/generated/receipts.json
 /app/generated/access-map.json
+/app/generated/cases/
 /public/assets/cases/
+
+# typescript incremental build info
+*.tsbuildinfo

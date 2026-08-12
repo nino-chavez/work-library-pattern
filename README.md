@@ -1,260 +1,162 @@
+# Work Library — the pattern, without the work
+
 <p align="center">
   <img src="./assets/readme/hero.svg" width="100%" alt="Work Library — a reading portal whose documents live in other repositories, pinned to exact commits. Beside the title, a build receipt shows a source commit and separates what the import proves from what it does not prove.">
 </p>
 
-A team writes a strategy memo, a decision record, an audit. Six months later
-nobody can tell which version a reader saw, whether the draft was ever approved,
-or which parts were evidence and which were a first guess.
+This is a publication system for knowledge work that lives in git repositories.
+It imports every case and exact file declared by a pinned source registry, then
+groups them by the reader's job: Decisions, Methods, or Proofs. It runs as a
+single Cloudflare Worker behind a shared passphrase.
 
-The usual fix is a wiki, and a wiki takes ownership of the content. The moment it
-does, the source loses control of its own lifecycle. A draft becomes a page. A
-page becomes the truth.
+**The client work is deliberately absent.** This repository is a sanitized
+sibling of a private one. The private library carries real engagements, and none
+of that content — no case, no client name, no source repository — appears here.
+What is here is the machinery, and the machinery is the argument. The demo
+sources are the author's own tools, pinned at real commits, so the provenance
+claims can be checked rather than illustrated.
 
-**This portal holds no documents.** Every page it renders comes from another Git
-repository, pinned to an exact 40-character commit. The source keeps the content,
-the evidence, the lifecycle, and the clearance. The portal owns only admission,
-presentation, access, and routes. It cannot promote a draft, because it does not
-have one.
+## The contract
 
-This repository is a working demonstration of that contract. It builds and runs
-against four real pinned commits with no credentials.
+<img src="./assets/readme/pipeline.svg" width="100%" alt="Four stages: the source repository declares the exact files it will publish; this repository pins that source to a 40-character commit; a push opens a pull request moving the pin and merging it is what publishes; the build verifies the pin, stages declared files only, and emits a receipt.">
+
+- **Content never lives in the portal.** Every source is pinned to a
+  40-character commit. The adapter hard-fails on mismatch.
+- **The import is all-or-nothing.** One unreachable source blocks the build
+  rather than publishing a partial library.
+- **Merging a pull request is what publishes.** Pushing to a source repository
+  does nothing on its own. `bump-source-pin.yml` opens a PR that moves a pin;
+  merging it triggers `deploy-library.yml`. That gate is the interesting design
+  decision, and it is fully visible in those two files.
+- **Every case carries an immutable receipt** and a `/provenance` route a reader
+  can check against a real commit.
+- **The source keeps its lifecycle.** A draft renders as a draft. The portal
+  never promotes a recommendation into an approval.
+
+## Run
 
 ```bash
 npm install
 npm run dev
 ```
 
-<img src="./assets/readme/section-how-it-works.svg" width="100%" alt="Section: how publication works">
+`npm run dev` runs the import first. The Worker fails closed — without its
+secrets every route answers `503 Work Library access is unavailable`. In
+development they come from a `.dev.vars` file at the repository root, which is
+gitignored and which you create yourself:
 
-<p align="center">
-  <img src="./assets/readme/pipeline.svg" width="100%" alt="Four stages: the source repository declares the exact files it will publish; this repository pins that source to a 40-character commit; a push opens a pull request moving the pin and merging it is what publishes; the build verifies the pin, stages declared files only, and emits a receipt.">
-</p>
-
-Each source repository declares a manifest naming the exact files it is willing
-to publish and how each should render:
-
-```yaml
-# work-library.publication.yml — in the SOURCE repository
-case_id: specchain
-catalog:
-  title: Specchain
-  question: Where should structured agent implementation begin?
-publication:
-  status: draft
-  clearance: internal
-outputs:
-  - id: library-role
-    type: decision-record
-    status: ready
-    artifact: docs/work-library-record.md
-projections:
-  - id: decision
-    output: library-role
-    render_as: executive-decision
-    route: /
-exclude:
-  - assets/**
+```
+WORK_LIBRARY_PASSPHRASE=any phrase you like
+WORK_LIBRARY_SESSION_SECRET=at least 32 characters of random hex
+WORK_LIBRARY_CLIENT_PHRASES={"personal":"one phrase","nc-demos":"another"}
 ```
 
-This repository names that manifest and pins the commit:
+`WORK_LIBRARY_CLIENT_PHRASES` is optional; without it only the primary
+passphrase works and it opens everything. In production all three are Cloudflare
+Worker secrets. None of them are ever committed or printed by the portal.
 
-```yaml
-# sources.yml — in THIS repository
-- id: specchain
-  repository: https://github.com/nino-chavez/specchain.git
-  ref: c269d4cee0c6b801322e2db51a091c2d1c01c9e9
-  expected_commit: c269d4cee0c6b801322e2db51a091c2d1c01c9e9
-  manifest: work-library.publication.yml
-```
+### It will not build for you, and that is the contract working
 
-At build time the adapter fetches the ref, hard-fails unless the pinned commit is
-reachable and equal to `expected_commit`, stages only the declared files, and
-writes one receipt per case.
+Two of the seven demo sources are private repositories. Because the import is
+all-or-nothing, a reader who cannot clone them does not get five cases and two
+gaps — they get a hard failure at import, and `npm test` fails with it.
 
-Pushing to a source repository changes nothing on the site. A push dispatches to
-`bump-source-pin.yml`, which opens a pull request moving that one pin. Merging
-that pull request is the publication event. The review a wiki removes is the
-review this design keeps.
-
-<img src="./assets/readme/section-reader.svg" width="100%" alt="Section: what a reader gets">
-
-Three shelves, chosen by the reader's job rather than by topic.
-
-| Shelf | The question it answers | The boundary it keeps |
+| Case | Source repository | Visibility |
 |---|---|---|
-| **Decisions** | What should we do or authorize next? | A recommendation is not proof. |
-| **Methods** | How can this work be produced or checked again? | A method cannot make weak evidence true. |
-| **Proofs** | What did a bounded test establish? | One result does not authorize a program. |
+| `forge-signal` | `nino-chavez/forge-signal` | public |
+| `forge-site` | `nino-chavez/forge-site` | public |
+| `specchain` | `nino-chavez/specchain` | public |
+| `provenance-labels` | `nino-chavez/nc-demos` | public |
+| `four-questions` | `nino-chavez/nc-demos` | public |
+| `iphone-dictation` | `nino-chavez/ios-dictation-design` | **private** |
+| `portfolio-review` | `nino-chavez/ninochavez-portfolio-review` | **private** |
 
-Every case carries its source lifecycle, its exact commit, and an authority
-boundary stating what it does not authorize. Each has a build receipt listing
-every file admitted — and saying plainly what the import did *not* establish.
-That second half is the part most systems leave out, so it is rendered on the
-page rather than buried in a footnote.
+Checked 2026-08-12 with `gh repo list nino-chavez --json name,visibility`.
 
-Shelves are a presentation layer this repository owns. They change no source's
-manifest, lifecycle, or clearance, and every case keeps its source-backed URL.
+So: this repository is readable as source by anyone, and buildable end-to-end
+only by the account that can read those two.
 
-**Access is scoped, and a scope is not a classification.** A shared phrase creates
-an eight-hour signed session gating both dynamic routes and source-owned static
-assets. Every source carries a `client` slug; a scoped phrase unlocks only that
-slug's cases. Routes redirect, assets 404, and shelf listings filter — a scoped
-reader cannot see that other work exists. A second phrase entered mid-session
-widens the session instead of replacing it. The slug is an access scope, not a
-customer, and it is never rendered.
+You can run the five public cases by deleting the `iphone-dictation` and
+`portfolio-review` entries from `sources.yml` and their ids from
+`app/lib/shelves.ts`. The build and the portal then work — but seven tests fail,
+because `tests/rendered-html.test.mjs` asserts the full seven-case set: the pin
+map, the shelf counts, the per-case routes, and the scope-denial list all name
+those two cases. Trim them there too, or expect a red suite.
 
-<img src="./assets/readme/section-limits.svg" width="100%" alt="Section: what it deliberately does not do">
+That is not a rough edge to apologise for. The tests assert an exact case set at
+exact commits on purpose; a suite that stayed green while the library lost two
+cases would not be testing the thing this repository exists to demonstrate.
 
-The list is the point. A system that only advertises its capabilities is telling
-you half of what you need.
-
-- The shared phrase **does not identify a person** and does not support
-  one-person revocation. It is a shared secret with an expiry, not an identity
-  system.
-- A build receipt proves a commit matched a pin. It says **nothing about whether
-  the content is correct**, and nothing about whether any human approved it.
-- Reader-audit records in `reader-audits/` bind an agent walk to the exact files
-  reviewed. **An agent walk is not human approval**, and each record says so in
-  its own `reviewedBy` field.
-- The reader contract in `reader-contract.json` is checked by a walk, not by a
-  compiler. It constrains what reviewers look for; it does not enforce itself.
-- Every case here is `status: draft`, `clearance: internal`,
-  `human_validation: pending`. **Nothing in this demo is an approved document**,
-  and the portal will not tell you otherwise.
-- Search, comments, editing, and named-user access are not built.
-
-<img src="./assets/readme/section-why.svg" width="100%" alt="Section: why this exists">
-
-I already had a methodology for this. It didn't cover the part that broke.
-
-Blueprint runs one initiative end to end. Research feeds the strategy documents,
-the documents plan the prototype, the prototype validates the plan. It declares
-which artifacts each reader actually needs, and ships them. Then the initiative
-ends. Nothing in it says what happens to those artifacts in month seven.
-
-Producing work and distributing it are different problems. Blueprint is a
-pipeline; this is the shelf the pipeline puts things on. Most of what lands on
-the shelf, Blueprint never produced. That is why the adapter carrying this demo
-is `git-manifest` and not `blueprint` — a source has to be able to publish
-without adopting anything.
-
-### I stopped sending documents
-
-Somewhere this year I stopped attaching HTML reports and memos to messages. I
-started having Claude build an artifact, or Codex stand up a small site, and
-sending the link instead. A rendered page beats an attachment — it can hold a
-diagram, a live prototype, and the evidence behind a number in one place.
-
-But every one of those was a separate URL with its own lifetime. Nothing
-connected them and nothing outlived the conversation that produced it. A
-colleague's internal knowledge base for data enrichment was the counter-example:
-somewhere the work accumulated instead of scattering. I wanted that for my own
-work. A poor man's second brain, in a repo I control.
-
-### I built the fixture before I had the word for it
-
-Yesterday I published an essay splitting a definition I'd been using since
-March. A jig, I wrote then, is something an agent builds for me — a script, a
-template, a workflow. That covers one direction. The one I had never named runs
-the other way:
-
-> A jig is shape. Nothing about the zone catalog detects a violation, because a
-> violation has no representation.
->
-> — [The Cut You'll Make Twice](https://ninochavez.co/blog/the-cut-youll-make-twice)
-
-The manifest is that. There is no code path here that checks whether a file was
-allowed to publish, because an undeclared file has no representation in a
-projection. You cannot ask for it. It has no route.
-
-I built this portal on 2 August and published that definition on 6 August. The
-vocabulary arrived four days after the thing it describes.
-
-### Reinventing the wheel is now cheap enough to be a real option
-
-There is genuine overlap with Notion, NotebookLM, and the agent-native knowledge
-tools that keep arriving. Most teams should buy one. I am not arguing that a
-weekend of coding agents beats a product organization.
-
-What I wanted was narrower than what they sell. Content stays in the repository
-that owns it. The lifecycle stays with the author. Presentation is mine to
-change.
-
-Every one of those tools works by ingesting the document, and a tool that holds
-the document holds the lifecycle. The repository that produced the thing loses
-standing to say it was never approved. That is the trade, and it is a fair one
-for most teams. It was the wrong one for me.
-
-That is the whole build-versus-buy argument. It only works because coding agents
-made personal, just-in-time software cheap. Reinventing the wheel is a real
-option now, when the existing wheel is the wrong shape.
-
-Cheap to build is not the same as cheap to own. I named that risk in
-[Open Kitchen](https://ninochavez.co/blog/open-kitchen): open your own kitchen
-because nobody let you into theirs, and you do not automatically become open —
-you become the chef.
-
-So the test for this repository is not whether it works for me. It is whether
-someone can fork it, point `sources.yml` at their own repositories, and get a
-working library without asking me anything. Nobody has done that yet. Until
-somebody does, this is one cook's shelf with the door propped open.
-
-## Running the tests
+## Validate
 
 ```bash
 npm run lint
 npm test
 ```
 
-`npm test` builds from the pinned sources and then exercises the portal through
-its real Worker entry point — session forgery, expiry, scope leakage, asset
-gating, declared-file limits, lifecycle preservation, and reproducible receipts.
-`tests/blueprint-adapter.test.mjs` drives the adapter against fixture
-repositories it builds and commits on the fly, including the path-escape and
-undeclared-file cases that must fail closed.
+`npm test` imports the pinned sources, creates a production build, and exercises
+the session gate, client-scoped leakage, clearance, lifecycle, missing-file,
+no-overwrite, reproducibility, and recovery behaviour.
 
-## Two adapters
+`docs/ONTOLOGY.md` defines what the library organizes and presents: the case
+topology, the document `kind` vocabulary manifests declare, and how case rail
+groups derive from kind. `docs/DEPLOY-AUTOMATION.md` covers the publish loop.
 
-`git-manifest` reads the manifest shown above — the shape any repository can
-adopt without changing how it works. `blueprint` additionally reads a Blueprint
-actor-output account, for repositories already using that methodology.
+`reader-contract.json` defines the five reader encounters. The records in
+`reader-audits/` bind an agent walk to the exact copy sources reviewed, and each
+one states the formula for its own `sourceDigest` so a reader can recompute it.
+Renew a record only after walking the changed surface. These records are agent
+output. They do not represent human approval.
 
-The four pinned demo sources all use `git-manifest`. The `blueprint` adapter is
-exercised by the fixture tests rather than by a pinned source, because the
-Blueprint-shaped sources this was built against are private.
+## Reading the code
 
-## What is not here
-
-This is the machinery, extracted. The original portal serves client and employer
-work, and none of that content is in this repository, its history, or its issues.
-The four sources pinned here are public repositories of the author's own tools,
-chosen so the demo builds for anyone who clones it.
-
-Note what that phrasing does *not* claim. Content arrives at build time from
-those repositories, so "no client content in this repository" would be a weaker
-statement than it sounds. Every one of the 17 projected files was read, and a
-fifth source was dropped because its projected README listed named client
-engagements — a leak no grep of this tree would ever have found. If you fork
-this and point it at your own sources, audit the projected files, not the repo.
-
-## Layout
-
-| Path | What it holds |
+| Question | File |
 |---|---|
-| `sources.yml` | Every source, pinned to an exact commit |
-| `scripts/lib/blueprint-adapter.mjs` | Fetch, verify the pin, stage declared files, emit a receipt |
-| `worker/index.ts` | Session gate, scope resolution, asset protection |
-| `app/library/` | The three reader-job shelves |
-| `app/methods/[caseId]/` | Case, reference documents, presentation, build receipt |
-| `reader-contract.json` | Per-surface reader, job, plainness, and deny terms |
-| `reader-audits/` | What was walked, when, by what, and what it does not establish |
-| `.github/workflows/` | Pin-bump pull request, then deploy on merge |
+| What does a source have to declare? | `sources.yml`, and any source's `work-library.publication.yml` |
+| How is a source admitted, and what blocks it? | `scripts/lib/blueprint-adapter.mjs` |
+| What gates access, and where? | `worker/index.ts` |
+| How does a pin move, and what publishes? | `.github/workflows/` |
+| What does each document kind mean? | `docs/ONTOLOGY.md` |
 
-## One known fragility
+## Deliberate limits
 
-All four demo sources pin `fetch_ref: codex/work-library-publication`, a working
-branch in each source repository. The pinned commit is what gets imported, but
-the adapter has to fetch that ref to reach it. If a branch is deleted, the
-all-or-nothing import fails the build for everyone — not just for the one case.
-That is the correct behaviour and an inconvenient demo dependency at the same
-time.
+This is the section worth reading. It is a catalog of what the system does not
+do.
+
+- The shared phrase creates an eight-hour signed session and gates dynamic
+  routes and source-owned static assets. It does not identify a person or
+  support one-person revocation.
+- Access is client-scoped. Every source in `sources.yml` carries a `client`, and
+  the Worker secret `WORK_LIBRARY_CLIENT_PHRASES` maps client slugs to their own
+  phrases. A client phrase unlocks only that client's cases — routes, case
+  assets, and shelf listings all filter; the primary phrase unlocks every
+  client, and a second phrase entered mid-session widens the session instead of
+  replacing it. Scoped phrases still do not identify a person.
+- A `client` slug is an access scope, not a customer. It is never rendered. Use
+  a one-case slug when a single case must be shareable on its own without
+  exposing the rest of that scope's shelf.
+- **Only one of the two adapters is exercised against a live pinned source.**
+  All seven demo sources use the plain Git manifest adapter. The Blueprint
+  account adapter is real and is covered by fixtures in
+  `tests/blueprint-adapter.test.mjs`, but every Blueprint-shaped source in the
+  private library is client work and none of it is here. Treat "two adapters" as
+  proven by tests, not by this demo.
+- **No demo case is large enough to need work areas.** The navigation scaling
+  contract in `docs/ONTOLOGY.md` (flat to 12 projections, sections required past
+  24) is implemented and enforced by the adapter, but the largest demo case
+  projects seven files. That path is untested by this demo.
+- `collection: commerce` in `sources.yml` is not an employer name. It is the
+  collection slug those seven pinned manifests already declare as acceptable,
+  and it is the only value all seven accept. It cannot be changed here without
+  failing validation, because a pinned commit's declared vocabulary is not
+  editable after the fact. Routes do not derive from it — the portal owns its
+  own route prefix (`CASE_ROUTE_PREFIX` in the adapter). This is the pin
+  contract being inconvenient in exactly the way it is supposed to be.
+- The presentation surfaces remain draft review objects inside an unratified,
+  protected-preview projection.
+- Deploy is dormant. The workflows skip with a notice until credentials exist,
+  and have never been run with them. See `docs/DEPLOY-AUTOMATION.md`.
+- Search, comments, editing, named-user access, and deeper domain collections
+  remain deferred.
+- Decisions, Methods, and Proofs are a reversible portal presentation layer.
+  They do not change source manifests, lifecycle, clearance, or case routes.

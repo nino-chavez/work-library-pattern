@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "surface": "method reference",
+  "reviewedAt": "2026-08-12T15:30:00.390Z",
+  "reviewedBy": "Claude agent (Opus 5); not human approval",
+  "method": "Programmatic walkthrough of the built Cloudflare Worker (dist/server/index.js) through its own fetch handler on 2026-08-12. Every route below was requested with a real signed session cookie and its server-rendered HTML was read. No browser was driven, so this record makes no claim about layout, viewport behaviour, or overflow.",
+  "sourceDigest": "sha256:9d53aaecd4620c16ae800a881a76143ff41127e17783cb2c171c57676746176f",
+  "sourceDigestFormula": "sha256 over each sourceRoot in reader-contract order, as \"<path>\\0<byte length>\\0<file bytes>\\0\"; a missing file contributes \"<path>\\0missing\\0\". Recompute from a checkout to check this record against the sources it claims to have reviewed.",
+  "sourceFiles": 7,
+  "routesWalked": [
+    "/library/case/forge-site (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle draft; 2904 chars of copy; no deny term present",
+    "/library/case/forge-site/reference/playbook/recon (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle ready; 6335 chars of copy; no deny term present",
+    "/library/case/forge-site/reference/playbook/handoff (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle ready; 4977 chars of copy; no deny term present",
+    "/library/case/specchain (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle ready; 3052 chars of copy; no deny term present",
+    "/library/case/specchain/reference/audit-playbook (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle ready; 11746 chars of copy; no deny term present"
+  ],
+  "scope": [
+    "forge-site: five playbook stages each render as their own route under a Reference rail group, in source order.",
+    "specchain: overview is 'ready' while forge-site's is 'draft' \u2014 two sources, two lifecycles, neither normalised.",
+    "The audit playbook is the longest walked page (about 11.7k characters of copy) and stays inside one rail group without a work-area split.",
+    "Each page names its canonical source file and the source revision it was built from.",
+    "Practitioner register surfaces as page metadata, not as a suffix inside titles or rail labels."
+  ]
+}

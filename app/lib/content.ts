@@ -3,29 +3,55 @@ import receipts from "@/app/generated/receipts.json";
 
 export type DocumentState = "ready" | "conditional" | "draft" | "superseded";
 
+export type DocumentGroup =
+  | "Start here"
+  | "Needs a decision"
+  | "Current state"
+  | "Evidence"
+  | "Plan the work"
+  | "Run the work"
+  | "Reference"
+  | "History";
+
+export type DocumentRegister = "lay" | "practitioner";
+
+export type LibrarySection = {
+  id: string;
+  label: string;
+  summary: string;
+  entry: string;
+};
+
 export type LibraryDocument = {
   id: string;
   route: string;
-  group: "Decide" | "Proof" | "Implications" | "Reference" | "History";
+  kind: string;
+  group: DocumentGroup;
   state: DocumentState;
   sourceStatus: "draft" | "ready" | "issued";
   humanValidation: string;
   label: string;
+  navLabel: string;
   source: string;
   output: string;
   renderAs: string;
+  register: DocumentRegister;
+  section: string | null;
   content: string;
 };
 
 export type LibraryPresentation = {
   id: string;
   label: string;
+  navLabel: string;
   route: string;
   asset: string;
   source: string;
   sourceStatus: "draft" | "ready" | "issued";
   state: DocumentState;
   humanValidation: string;
+  register: DocumentRegister;
+  section: string | null;
 };
 
 export type LibraryAsset = {
@@ -51,6 +77,9 @@ export type LibraryCase = {
     family?: string;
     family_label?: string;
   };
+  navigation: {
+    sections: LibrarySection[];
+  } | null;
   receipt: {
     id: string;
     verdict: string;
@@ -58,6 +87,7 @@ export type LibraryCase = {
     artifactCount: number;
   };
   presentation: LibraryPresentation | null;
+  presentations?: LibraryPresentation[];
   assets: LibraryAsset[];
   documents: LibraryDocument[];
 };
@@ -108,26 +138,23 @@ export function getReceiptByCaseId(caseId: string) {
   return libraryReceipts[caseId];
 }
 
-/**
- * Default case for the helpers below. Every route passes its own case
- * explicitly; this only keeps the helper signatures usable standalone.
- */
-export const libraryContent = libraryCases[0];
-export const caseBase = libraryContent.caseBase;
-
-export function caseRoute(route: string, item = libraryContent) {
+export function caseRoute(route: string, item: LibraryCase) {
   return route === "/" ? item.caseBase : `${item.caseBase}${route}`;
 }
 
-export function getDocument(route: string, item = libraryContent) {
+export function getDocument(route: string, item: LibraryCase) {
   return item.documents.find((document) => document.route === route);
 }
 
-export function getDocumentById(id: string, item = libraryContent) {
-  return item.documents.find((document) => document.id === id);
+export function getPresentations(item: LibraryCase) {
+  return item.presentations ?? (item.presentation ? [item.presentation] : []);
 }
 
-export function documentRouteForSource(sourceHref: string, item = libraryContent) {
+export function getPresentation(route: string, item: LibraryCase) {
+  return getPresentations(item).find((presentation) => presentation.route === route);
+}
+
+export function documentRouteForSource(sourceHref: string, item: LibraryCase) {
   const normalized = sourceHref.replace(/^\.\.\//, "").replace(/^\.\//, "").split("#")[0];
   const match = item.documents.find(
     (document) => document.source === normalized || document.source.endsWith(`/${normalized}`),
@@ -155,26 +182,12 @@ function resolveSourceRelativePath(sourceHref: string, documentSource: string) {
   return resolved.join("/");
 }
 
-export function documentAssetForSource(sourceHref: string, documentSource: string, item = libraryContent) {
+export function documentAssetForSource(sourceHref: string, documentSource: string, item: LibraryCase) {
   const source = resolveSourceRelativePath(sourceHref, documentSource);
   return source ? item.assets?.find((asset) => asset.source === source)?.asset : undefined;
 }
 
-export function extractBoldField(markdown: string, label: string) {
-  const match = markdown.match(new RegExp(`\\*\\*${label}:\\*\\*\\s*([^\\n]+)`, "i"));
-  return match?.[1]?.trim() ?? "";
-}
-
-export function extractSection(markdown: string, heading: string) {
-  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const startMatch = markdown.match(new RegExp(`^## ${escaped}\\s*$`, "m"));
-  if (startMatch?.index == null) return "";
-  const remainder = markdown.slice(startMatch.index + startMatch[0].length);
-  const nextHeading = remainder.search(/^## /m);
-  return (nextHeading >= 0 ? remainder.slice(0, nextHeading) : remainder).trim();
-}
-
-export function shortRevision(item = libraryContent) {
+export function shortRevision(item: LibraryCase) {
   return item.sourceRevision.slice(0, 12);
 }
 

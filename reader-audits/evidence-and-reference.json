@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "surface": "evidence and reference review",
+  "reviewedAt": "2026-08-12T15:30:00.390Z",
+  "reviewedBy": "Claude agent (Opus 5); not human approval",
+  "method": "Programmatic walkthrough of the built Cloudflare Worker (dist/server/index.js) through its own fetch handler on 2026-08-12. Every route below was requested with a real signed session cookie and its server-rendered HTML was read. No browser was driven, so this record makes no claim about layout, viewport behaviour, or overflow.",
+  "sourceDigest": "sha256:3e4955b43724e40d620d70b2053e6c639f23df52ed18bae9f27d7905b857e1a8",
+  "sourceDigestFormula": "sha256 over each sourceRoot in reader-contract order, as \"<path>\\0<byte length>\\0<file bytes>\\0\"; a missing file contributes \"<path>\\0missing\\0\". Recompute from a checkout to check this record against the sources it claims to have reviewed.",
+  "sourceFiles": 5,
+  "routesWalked": [
+    "/library/case/provenance-labels (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle draft; 2291 chars of copy; no deny term present",
+    "/library/case/provenance-labels/reference/metadata (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle ready; 1334 chars of copy; no deny term present",
+    "/library/case/provenance-labels/presentation (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle ready; 610 chars of copy; no deny term present",
+    "/library/case/four-questions (owner scope) \u2192 200; rail groups Start here / Reference; lifecycle draft; 2161 chars of copy; no deny term present",
+    "/library/case/four-questions/provenance (owner scope) \u2192 200; rail groups Start here / Reference; 1578 chars of copy; no deny term present"
+  ],
+  "scope": [
+    "provenance-labels and four-questions both lead with a draft decision and carry a separate source-metadata reference page.",
+    "The HTML work product embeds as a review object behind the same session gate, labelled as not a substitute for source approval.",
+    "four-questions build receipt shows the full 40-character source commit, the remote transport, and the exact file list admitted to the build.",
+    "Receipt copy separates what the import proves from what it does not; no sponsor disposition is claimed."
+  ]
+}

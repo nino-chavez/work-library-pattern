@@ -39,7 +39,7 @@ export default async function ShelfPage({ params }: { params: Promise<{ shelf: s
 
       <footer className="collection-footer">
         <Link href="/library">Return to all work</Link>
-        <span>Each case appears on one primary shelf. Its existing source-backed URL remains unchanged.</span>
+        <span>Each case appears on one primary shelf. Shelving is portal presentation; it never changes what a source said or authorized.</span>
       </footer>
     </main>
   );

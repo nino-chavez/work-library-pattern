@@ -11,7 +11,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const requestHeaders = await headers();
   const unlocked = requestHeaders.get("x-work-library-authenticated") === "1";
   const { error, next } = await searchParams;
-  const permittedDestination = next === "/library" || next?.startsWith("/library/") || next === "/methods" || next?.startsWith("/methods/");
+  const permittedDestination = next === "/library" || next?.startsWith("/library/");
   const destination = permittedDestination && next ? next : "/library";
 
   return (
